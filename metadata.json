@@ -1,0 +1,6 @@
+{
+  "name": "CSM Vision Hub (v2.5 PRO)",
+  "description": "Industrial Construction Site AI Platform featuring Gemini Vision blueprint analysis, live CAD overlays, batch media streaming, daily wage rosters, and progress analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

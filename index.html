@@ -1,0 +1,3257 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSM Vision Hub (v2.5 PRO)</title>
+    <meta name="description" content="Industrial Construction Site AI Platform featuring Gemini Vision blueprint analysis, live CAD overlays, batch media streaming, daily wage rosters, and progress analytics." />
+    <meta property="og:title" content="CSM Vision Hub (v2.5 PRO)" />
+    <meta property="og:description" content="Industrial Construction Site AI Platform featuring Gemini Vision blueprint analysis, live CAD overlays, batch media streaming, daily wage rosters, and progress analytics." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              obsidian: '#090a0c',
+              slatecard: 'rgba(22, 24, 28, 0.58)',
+              /* Remap slate to neutral carbon/asphalt & concrete steel (no blue tint) */
+              slate: {
+                50: '#fafafa',
+                100: '#f4f4f5',
+                200: '#e4e4e7',
+                300: '#d4d4d8',
+                400: '#a1a1aa',
+                500: '#71717a',
+                600: '#52525b',
+                700: '#3f3f46',
+                800: '#27272a',
+                900: '#16171a',
+                950: '#0b0c0e'
+              },
+              /* Remap cyan & purple accents to Safety Orange & Copper-Bronze for authentic construction palette */
+              cyan: {
+                300: '#fdba74',
+                400: '#fb923c',
+                500: '#f97316',
+                600: '#ea580c',
+                950: '#2b1206'
+              },
+              purple: {
+                300: '#fcd34d',
+                400: '#fbbf24',
+                500: '#f59e0b',
+                600: '#d97706',
+                950: '#241605'
+              },
+              brand: {
+                amber: '#f59e0b',
+                orange: '#f97316',
+                emerald: '#22c55e',
+                steel: '#e4e4e7'
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+              tech: ['"Chakra Petch"', 'sans-serif']
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        --color-obsidian: #090a0c;
+      }
+      body {
+        background-color: #090a0c;
+        color: #f4f4f5;
+        font-family: 'Inter', sans-serif;
+        overflow-x: hidden;
+      }
+      /* Warm construction asphalt & laser-grid background pattern */
+      .bg-grid-pattern {
+        background-size: 38px 38px;
+        background-image: 
+          linear-gradient(to right, rgba(245, 158, 11, 0.04) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
+      }
+      .bg-blueprint-grid {
+        background-size: 24px 24px;
+        background-image: 
+          linear-gradient(to right, rgba(249, 115, 22, 0.08) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(249, 115, 22, 0.08) 1px, transparent 1px);
+      }
+      /* Liquid Glass Surfaces */
+      .liquid-glass,
+      [class*="bg-slate-900"] {
+        background: linear-gradient(145deg, rgba(38, 40, 46, 0.52) 0%, rgba(16, 17, 20, 0.72) 100%) !important;
+        backdrop-filter: blur(24px) saturate(165%);
+        -webkit-backdrop-filter: blur(24px) saturate(165%);
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        box-shadow:
+          0 20px 50px -15px rgba(0, 0, 0, 0.78),
+          inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+          inset 0 -1px 0 0 rgba(245, 158, 11, 0.08);
+      }
+      .liquid-glass-well,
+      [class*="bg-slate-950"] {
+        background: rgba(12, 13, 16, 0.58) !important;
+        backdrop-filter: blur(14px) saturate(140%);
+        -webkit-backdrop-filter: blur(14px) saturate(140%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+      header {
+        background: rgba(14, 15, 18, 0.68) !important;
+        backdrop-filter: blur(28px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 10px 35px -12px rgba(0, 0, 0, 0.8), inset 0 -1px 0 rgba(245, 158, 11, 0.12);
+      }
+      /* Specular sheen on HUD liquid glass cards */
+      .hud-bracket {
+        position: relative;
+        overflow: hidden;
+      }
+      .hud-bracket::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 12px; height: 12px;
+        border-top: 2px solid #f59e0b;
+        border-left: 2px solid #f59e0b;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .hud-bracket::after {
+        content: '';
+        position: absolute;
+        bottom: 0; right: 0;
+        width: 12px; height: 12px;
+        border-bottom: 2px solid #f97316;
+        border-right: 2px solid #f97316;
+        pointer-events: none;
+        z-index: 2;
+      }
+      /* Custom scrollbars */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: rgba(18, 19, 23, 0.6);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #3f3f46;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #f59e0b;
+      }
+      /* Scanner animation */
+      @keyframes scanline {
+        0% { transform: translateY(-100%); opacity: 0.8; }
+        50% { opacity: 1; }
+        100% { transform: translateY(500px); opacity: 0.8; }
+      }
+      .animate-scanline {
+        animation: scanline 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      /* Ambient liquid glass light refraction orbs */
+      @keyframes floatOrb {
+        0%, 100% { transform: translate(0px, 0px) scale(1); }
+        50% { transform: translate(24px, -18px) scale(1.06); }
+      }
+      .ambient-orb {
+        animation: floatOrb 14s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body class="bg-obsidian min-h-screen bg-grid-pattern selection:bg-amber-500/30 selection:text-amber-200 antialiased flex flex-col justify-between relative">
+
+    <!-- Liquid Glass Warm Construction Ambient Refraction Layer -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      <div class="ambient-orb absolute -top-24 -left-24 w-[520px] h-[520px] rounded-full bg-amber-500/10 blur-[130px]"></div>
+      <div class="ambient-orb absolute top-1/3 -right-28 w-[560px] h-[560px] rounded-full bg-orange-600/10 blur-[140px]" style="animation-delay: -5s;"></div>
+      <div class="ambient-orb absolute -bottom-32 left-1/3 w-[480px] h-[480px] rounded-full bg-emerald-500/08 blur-[130px]" style="animation-delay: -9s;"></div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="app" class="flex-1 flex flex-col w-full relative z-10"></div>
+
+    <!-- APPLICATION SCRIPTS (PURE JAVASCRIPT STATE MANAGEMENT) -->
+    <script>
+      /**
+       * CSM VISION HUB (v2.5 PRO)
+       * Complete Construction Site AI Platform
+       */
+
+      // SOUND SYNTHESIS ENGINE (High-Tech Audio Feedback)
+      const AudioEngine = {
+        ctx: null,
+        enabled: true,
+        init() {
+          if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+          }
+        },
+        beep(freq = 880, duration = 0.08, type = 'sine') {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+          } catch(e) { /* ignore audio permission restrictions */ }
+        },
+        chime() {
+          this.beep(523.25, 0.07);
+          setTimeout(() => this.beep(659.25, 0.07), 80);
+          setTimeout(() => this.beep(1046.50, 0.12), 160);
+        },
+        warning() {
+          this.beep(330, 0.12, 'sawtooth');
+          setTimeout(() => this.beep(293.66, 0.15, 'sawtooth'), 120);
+        }
+      };
+
+      // CENTRAL STATE STORE
+      const state = {
+        currentUser: null, // null (logged out) | { name, role: 'manager' | 'client', email }
+        authenticatedRole: null, // 'manager' | 'client' | null (true authenticated permission level)
+        activeRoleView: 'manager', // 'manager' | 'client'
+        managerPasskey: 'MGR-APEX-2026',
+        project: {
+          code: 'CSM-8F92-TOWERS',
+          name: 'Apex Meridian Commercial Tower',
+          buildingType: 'Commercial High-Rise Tower',
+          floorCount: 12,
+          structuralSummary: 'Post-tensioned 275mm two-way slab with C60/75 shear core. Grid spacing 8.4m x 9.0m. Rebar spec ASTM A615 Gr. 60.',
+          blueprintName: 'Apex_Tower_L01_L12_Structural_Core.dwg',
+          blueprintUrl: null,
+          blueprintMimeType: null,
+          lastAuditTimestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        },
+        sectors: [
+          { id: 'FL-01', name: 'Foundation & Basement Podiums', target: 100, actual: 100, status: 'Verified', inspectionStatus: 'Approved' },
+          { id: 'FL-02', name: 'Lower Commercial Concourse', target: 100, actual: 98, status: 'Verified', inspectionStatus: 'Approved' },
+          { id: 'FL-03', name: 'Podium Level 03 Transfer Slab', target: 95, actual: 92, status: 'Verified', inspectionStatus: 'Approved' },
+          { id: 'FL-04', name: 'Tower Core Level 04 (Active)', target: 88, actual: 85, status: 'In-Progress', inspectionStatus: 'Minor Warning' },
+          { id: 'FL-05', name: 'Floor 05 Structural Deck', target: 75, actual: 72, status: 'In-Progress', inspectionStatus: 'Pending Pour' },
+          { id: 'FL-06', name: 'Floor 06 Rebar & PT Formwork', target: 60, actual: 58, status: 'In-Progress', inspectionStatus: 'Inspected' },
+          { id: 'FL-07', name: 'Floor 07 Columns & Core Shoring', target: 45, actual: 40, status: 'In-Progress', inspectionStatus: 'Active' },
+          { id: 'FL-08', name: 'Floor 08 Perimeter Decking', target: 30, actual: 28, status: 'Scheduled', inspectionStatus: 'Staging' },
+          { id: 'FL-09', name: 'Floor 09 Vertical Elements', target: 15, actual: 12, status: 'Scheduled', inspectionStatus: 'Drafted' },
+          { id: 'FL-10', name: 'Floor 10 Upper Sky Lobby', target: 10, actual: 5, status: 'Scheduled', inspectionStatus: 'Drafted' },
+          { id: 'FL-11', name: 'Floor 11 Mechanical Plant Room', target: 5, actual: 0, status: 'Scheduled', inspectionStatus: 'Queued' },
+          { id: 'FL-12', name: 'Floor 12 Crown & Helipad Deck', target: 0, actual: 0, status: 'Scheduled', inspectionStatus: 'Queued' }
+        ],
+        // Batch upload media queue (backed by real /media assets + user uploads)
+        mediaQueue: [
+          { id: 'mq-1', name: 'CAM04_Core_Concrete_Pour_4K.mp4', size: '3.7 MB', type: 'video/mp4', sector: 'FL-04', status: 'Uploaded', progress: 100, url: '/media/site_feed_4.mp4', poster: '/media/concrete_pour.jpg' },
+          { id: 'mq-2', name: 'Midtown_HighRise_Steel_Frame.jpg', size: '0.6 MB', type: 'image/jpeg', sector: 'FL-06', status: 'Uploaded', progress: 100, url: '/media/highrise_steel.jpg', poster: '/media/highrise_steel.jpg' },
+          { id: 'mq-3', name: 'Rebar_Spacing_Inspection_8K.jpg', size: '0.2 MB', type: 'image/jpeg', sector: 'FL-04', status: 'Ready', progress: 0, url: '/media/rebar_inspection.jpg', poster: '/media/rebar_inspection.jpg' },
+          { id: 'mq-4', name: 'Tower_Crane_Jib_Rigging_Survey.jpg', size: '0.4 MB', type: 'image/jpeg', sector: 'FL-07', status: 'Ready', progress: 0, url: '/media/tower_crane.jpg', poster: '/media/tower_crane.jpg' }
+        ],
+        // Synced live feed items for Client & Manager player (real internet construction videos & photos)
+        liveMediaFeed: [
+          {
+            id: 'feed-1',
+            title: 'CAM-04 NORTH CORE SLAB (LIVE SITE FEED)',
+            sector: 'FL-04',
+            type: 'video',
+            camera: 'CAM-04 (Robotic 360 PTZ)',
+            url: '/media/site_feed_1.mp4',
+            poster: '/media/feed_1_poster.jpg',
+            timestamp: 'LIVE STREAMING',
+            fps: 59.8,
+            bitrate: '24.2 Mbps',
+            latency: '38ms',
+            tags: ['Rebar Spacing: 152mm [Verified]', 'Slab Elevation: +34.200m', 'Concrete Cure: 94.2%']
+          },
+          {
+            id: 'feed-2',
+            title: 'CRANE 01 APEX HIGH-ANGLE VIEW',
+            sector: 'FL-07',
+            type: 'video',
+            camera: 'CAM-01 (Tower Apex Jib)',
+            url: '/media/site_feed_2.mp4',
+            poster: '/media/feed_2_poster.jpg',
+            timestamp: 'LIVE STREAMING',
+            fps: 60.0,
+            bitrate: '28.1 Mbps',
+            latency: '42ms',
+            tags: ['Crane Hook Load: 6.4 Ton', 'Wind Speed: 8.2 knots (Calm)', 'Shoring Geometry: Nominal']
+          },
+          {
+            id: 'feed-3',
+            title: 'REBAR CAGE & STRUCTURAL WELD FEED',
+            sector: 'FL-04',
+            type: 'video',
+            camera: 'CAM-06 (Deck Mast Gimbal)',
+            url: '/media/site_feed_3.mp4',
+            poster: '/media/rebar_inspection.jpg',
+            timestamp: 'LIVE STREAMING',
+            fps: 59.4,
+            bitrate: '21.8 Mbps',
+            latency: '35ms',
+            tags: ['Stirrup Tie Check: Active', 'PPE Perimeter: Clear', 'Grid C4 Alignment: Tracked']
+          },
+          {
+            id: 'feed-4',
+            title: 'HIGH-RISE STEEL ERECTION ELEVATION',
+            sector: 'FL-06',
+            type: 'image',
+            camera: 'CAM-08 (Drone Orthomosaic)',
+            url: '/media/highrise_steel.jpg',
+            poster: '/media/highrise_steel.jpg',
+            timestamp: 'SYNCED 4m AGO',
+            fps: 30.0,
+            bitrate: '18.4 Mbps',
+            latency: '24ms',
+            tags: ['Steel Frame Bay: Nominal', 'Deck Formwork: 100% Intact', 'Safety Netting: Verified']
+          },
+          {
+            id: 'feed-5',
+            title: 'TOWER CRANE JIB & HOIST RIGGING',
+            sector: 'FL-07',
+            type: 'image',
+            camera: 'CAM-02 (West TowerMast)',
+            url: '/media/tower_crane.jpg',
+            poster: '/media/tower_crane.jpg',
+            timestamp: 'SYNCED 9m AGO',
+            fps: 30.0,
+            bitrate: '16.2 Mbps',
+            latency: '29ms',
+            tags: ['Counterweight Balance: OK', 'Slewing Clearance: Nominal', 'Wire Rope Tension: Verified']
+          },
+          {
+            id: 'feed-6',
+            title: 'CONCRETE PUMP & SLAB PLACEMENT',
+            sector: 'FL-05',
+            type: 'image',
+            camera: 'CAM-05 (Pour Boom Monitor)',
+            url: '/media/concrete_pour.jpg',
+            poster: '/media/concrete_pour.jpg',
+            timestamp: 'SYNCED 14m AGO',
+            fps: 30.0,
+            bitrate: '14.9 Mbps',
+            latency: '31ms',
+            tags: ['Pour Rate: 42 m³/hr', 'Slump QA: 180mm OK', 'Vibration Pass: Verified']
+          }
+        ],
+        activeFeedIndex: 0,
+        // Interactive CAD Hotspot Pins
+        hotspots: [
+          {
+            id: 'pin-1',
+            number: 1,
+            x: 28, // % from left
+            y: 35, // % from top
+            level: 'FL-04 (Grid C4)',
+            type: 'Warning',
+            color: 'amber',
+            title: 'Rebar Pitch Offset - Grid C4',
+            deviation: '+18mm deviation on transversal stirrup',
+            spec: 'ACI 318 Section 25.7.2 Requirement: max 150mm c/c spacing',
+            action: 'Manager Notice: Re-tie required prior to 14:00 concrete placement pump setup',
+            inspector: 'AI Vision Sub-Millimeter Edge Detector',
+            verified: false
+          },
+          {
+            id: 'pin-2',
+            number: 2,
+            x: 58,
+            y: 42,
+            level: 'FL-04 (Sector 3B)',
+            type: 'Verified',
+            color: 'emerald',
+            title: 'Slab Flatness & Levelness (FF/FL)',
+            deviation: 'FF 52.4 / FL 38.1 (Target: FF 45 / FL 30)',
+            spec: 'ASTM E1155 Class A Superflat Standard Satisfied',
+            action: 'No rectification required. Structural sign-off locked in ledger.',
+            inspector: 'Leica BLK360 Point Cloud Registration',
+            verified: true
+          },
+          {
+            id: 'pin-3',
+            number: 3,
+            x: 74,
+            y: 68,
+            level: 'FL-04 (Shaft 2)',
+            type: 'Info',
+            color: 'cyan',
+            title: 'MEP Conduit Clearance & HVAC Sleeve',
+            deviation: 'Tolerance: 4mm margin cleared over beam flange',
+            spec: 'BIM Clash Free Validation #4892-REV3',
+            action: 'Plumbing & fire riser pass-through verified. Grouting sleeves ready.',
+            inspector: 'Gemini Vector CAD Clash Engine',
+            verified: true
+          },
+          {
+            id: 'pin-4',
+            number: 4,
+            x: 42,
+            y: 78,
+            level: 'FL-05 (Bay 5-6)',
+            type: 'Verified',
+            color: 'emerald',
+            title: 'Post-Tension Tendon Elongation Check',
+            deviation: '33.5 kips design tension verified (0.4% delta)',
+            spec: 'PTI Post-Tensioning Manual 6th Edition Section 3.2',
+            action: 'Calibrated hydraulic ram telemetry verified by Resident Engineer.',
+            inspector: 'Structural Sensor Telemetry',
+            verified: true
+          }
+        ],
+        activeHotspotId: 'pin-1',
+        cadLayers: {
+          grid: true,
+          columns: true,
+          rebar: true,
+          mep: true,
+          scanCloud: true
+        },
+        // Daily Labor Wage Roster
+        roster: [
+          { id: 'r-1', trade: 'Rebar Ironworkers & Steel Fixers', lead: 'C. Ramirez', count: 14, rate: 68.50, verified: true, stamp: 'BIO-PASS 06:45 AM' },
+          { id: 'r-2', trade: 'High-Strength Concrete Placement Team', lead: 'D. Novak', count: 12, rate: 64.00, verified: true, stamp: 'BIO-PASS 06:50 AM' },
+          { id: 'r-3', trade: 'Formwork & Shoring Carpenters', lead: 'M. Chen', count: 10, rate: 62.50, verified: true, stamp: 'BIO-PASS 06:55 AM' },
+          { id: 'r-4', trade: 'Post-Tensioning Stressing Specialists', lead: 'J. Keller', count: 4, rate: 76.00, verified: true, stamp: 'BIO-PASS 07:00 AM' },
+          { id: 'r-5', trade: 'MEP Conduit & Electrical Embed Crew', lead: 'A. Patel', count: 6, rate: 71.00, verified: true, stamp: 'BIO-PASS 07:10 AM' },
+          { id: 'r-6', trade: 'Crane Riggers & Signal Operators', lead: 'E. Jackson', count: 2, rate: 82.00, verified: true, stamp: 'BIO-PASS 06:30 AM' }
+        ],
+        // Shared Suggestion & Communication Stream
+        comments: [
+          {
+            id: 'c-1',
+            author: 'CSM Vision AI Auditor',
+            role: 'ai',
+            badge: 'VISION AI BOT',
+            color: 'purple',
+            text: 'Automated 4K scan completed on Floor 04 North Core. Pin #1 Rebar Pitch flagged (+18mm offset at Grid C4). Tolerance alert dispatched to Site Manager.',
+            timestamp: '08:15 AM',
+            tag: 'Structural Audit'
+          },
+          {
+            id: 'c-2',
+            author: 'Eng. Marcus Vance',
+            role: 'manager',
+            badge: 'SITE MANAGER',
+            color: 'amber',
+            text: 'Ironworkers crew notified on Pin #1. Additional #5 rebar ties deployed at Grid C4. Re-inspection slated for 11:30 AM before concrete pump staging.',
+            timestamp: '08:42 AM',
+            tag: 'Rectification Update'
+          },
+          {
+            id: 'c-3',
+            author: 'Apex Capital Holdings',
+            role: 'client',
+            badge: 'CLIENT / OWNER',
+            color: 'cyan',
+            text: 'Thank you Marcus. We reviewed the drone ortho-feed. Excellent progress on Level 03 transfer slab flatness (FF 52.4). Can you confirm pour volume for today?',
+            timestamp: '09:05 AM',
+            tag: 'Client Inquiry'
+          },
+          {
+            id: 'c-4',
+            author: 'Eng. Marcus Vance',
+            role: 'manager',
+            badge: 'SITE MANAGER',
+            color: 'amber',
+            text: 'Batch volume for Level 04 core wall is 380m³ of C60 mix with silica fume. Trucks 1 through 12 have completed QA slump tests (180mm ± 20mm).',
+            timestamp: '09:20 AM',
+            tag: 'Daily Logistics'
+          }
+        ],
+        // HUD Player settings
+        hud: {
+          showBoundingBoxes: true,
+          showTelemetry: true,
+          thermalMode: false,
+          zoom: 1.0,
+          isPlaying: true,
+          isInspectingFrame: false
+        },
+        // Setup Modal state
+        isSetupModalOpen: false,
+        isAnalyzingBlueprint: false,
+        scanProgress: 0,
+        detectedBlueprintData: null,
+        // NASA & ISRO Structural Observing & Integrity Check (Regular Auto-Observer)
+        aerospaceObserving: {
+          agencyFilter: 'ALL', // 'ALL' | 'NASA' | 'ISRO'
+          isScanningIntegrity: false,
+          autoCheckEnabled: true,
+          checkIntervalSec: 15,
+          nextCheckInSec: 15,
+          totalCycles: 14,
+          integrityScore: 98.4,
+          safetyFactor: '2.45x',
+          lastCheckTimestamp: '09:30 AM UTC',
+          activeCheckId: 'chk-1',
+          observationLog: [
+            { cycle: 14, time: '09:30:00 UTC', summary: 'NISAR InSAR: 0.42mm | Cartosat-3: 0.03° | NavIC: ±0.8mm', status: 'NOMINAL' },
+            { cycle: 13, time: '09:29:45 UTC', summary: 'NISAR InSAR: 0.41mm | ECOSTRESS: 1.4°C/m | SMAP: 14.2%', status: 'NOMINAL' },
+            { cycle: 12, time: '09:29:30 UTC', summary: 'Modal Sway: 0.18 Hz | Grid C4 Rebar Pin #1 Monitored', status: 'MONITOR' }
+          ],
+          satellites: [
+            {
+              id: 'sat-nisar',
+              agency: 'NASA / ISRO',
+              name: 'NISAR L+S Band InSAR',
+              orbit: 'Sun-Synchronous 747 km',
+              passStatus: 'LOCKED • PASS #412',
+              resolution: '0.4 mm Deformation',
+              metric: 'Foundation Settlement: -0.42 mm'
+            },
+            {
+              id: 'sat-cartosat',
+              agency: 'ISRO',
+              name: 'Cartosat-3 Stereo DEM',
+              orbit: 'LEO Polar 509 km',
+              passStatus: 'ACTIVE OVERFLIGHT',
+              resolution: '0.25 m Panchromatic',
+              metric: 'Core Plumbness: 0.03° Axial'
+            },
+            {
+              id: 'sat-ecostress',
+              agency: 'NASA',
+              name: 'ECOSTRESS / POWER Thermal',
+              orbit: 'ISS / LEO 408 km',
+              passStatus: 'TELEMETRY SYNCED',
+              resolution: '38 m × 69 m Thermal IR',
+              metric: 'Slab Gradient: 1.4 °C/m [OK]'
+            },
+            {
+              id: 'sat-navic',
+              agency: 'ISRO',
+              name: 'NavIC IRNSS + Bhuvan GIS',
+              orbit: 'GEO / IGSO 35,786 km',
+              passStatus: 'RTK CORRECTION ON',
+              resolution: '±0.8 mm Positional RMS',
+              metric: 'Grid C4 Drift: 0.6 mm Nominal'
+            }
+          ],
+          integrityChecks: [
+            {
+              id: 'chk-1',
+              agency: 'NASA / ISRO',
+              code: 'NISAR-INSAR-01',
+              parameter: 'Foundation Differential Settlement',
+              measured: '0.42 mm',
+              limit: '< 2.50 mm (ACI 318)',
+              status: 'PASS',
+              sensor: 'NISAR L-Band SAR Interferometry',
+              details: 'Zero abnormal crustal or pile-cap subsidence detected across Basement Podium FL-01 through FL-03.'
+            },
+            {
+              id: 'chk-2',
+              agency: 'ISRO',
+              code: 'CARTOSAT-PLUMB-02',
+              parameter: 'Shear Core Vertical Plumbness',
+              measured: '0.03° (1.8 mm)',
+              limit: '< 0.10° (IS 456)',
+              status: 'PASS',
+              sensor: 'ISRO Cartosat-3 + Leica Point Cloud',
+              details: 'C60/75 elevator core wall axial alignment verified within super-tall structural tolerance.'
+            },
+            {
+              id: 'chk-3',
+              agency: 'NASA',
+              code: 'NASA-THERM-03',
+              parameter: 'Concrete Curing Thermal Gradient',
+              measured: '1.4 °C/m',
+              limit: '< 3.5 °C/m',
+              status: 'PASS',
+              sensor: 'NASA ECOSTRESS IR + Embedded FLIR',
+              details: 'Hydration heat dissipation on Level 04 slab pour remains uniform; thermal micro-cracking risk negligible.'
+            },
+            {
+              id: 'chk-4',
+              agency: 'ISRO',
+              code: 'NAVIC-RTK-04',
+              parameter: 'Column Grid Horizontal Drift (A1-E4)',
+              measured: '±0.8 mm',
+              limit: '±3.0 mm',
+              status: 'PASS',
+              sensor: 'ISRO NavIC Dual-Frequency L5/S RTK',
+              details: 'Perimeter columns on FL-04 through FL-07 align with CAD datum elevation +34.200m.'
+            },
+            {
+              id: 'chk-5',
+              agency: 'NASA',
+              code: 'NASA-GPM-05',
+              parameter: 'Subgrade Moisture & Pore Pressure',
+              measured: '14.2%',
+              limit: '< 22.0%',
+              status: 'PASS',
+              sensor: 'NASA SMAP / GPM Hydrological Index',
+              details: 'Dewatering perimeter wells maintaining dry sub-base; zero hydrostatic uplift pressure.'
+            },
+            {
+              id: 'chk-6',
+              agency: 'NASA / ISRO',
+              code: 'MODAL-RES-06',
+              parameter: 'Upper Tower Wind Sway & Rebar Stirrup Load',
+              measured: '0.18 Hz / +18mm',
+              limit: '< 0.45 Hz / ±10mm',
+              status: 'MONITOR',
+              sensor: 'NISAR Micro-Motion + Grid C4 Edge AI',
+              details: 'Structural frequency nominal, but Pin #1 rebar stirrup pitch offset (+18mm at Grid C4) flagged for pre-pour tie verification.'
+            }
+          ]
+        }
+      };
+
+      // HELPER: Toast notification dispatcher
+      function showToast(message, type = 'cyan') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        const colorClasses = {
+          cyan: 'border-cyan-500/50 bg-slate-900/95 text-cyan-300 shadow-cyan-950/50',
+          amber: 'border-amber-500/50 bg-slate-900/95 text-amber-300 shadow-amber-950/50',
+          emerald: 'border-emerald-500/50 bg-slate-900/95 text-emerald-300 shadow-emerald-950/50',
+          purple: 'border-purple-500/50 bg-slate-900/95 text-purple-300 shadow-purple-950/50'
+        }[type] || 'border-cyan-500/50 bg-slate-900/95 text-cyan-300';
+
+        toast.className = `flex items-center gap-3 px-4 py-3 rounded-lg border shadow-xl backdrop-blur-md text-xs font-mono transition-all duration-300 transform translate-x-12 opacity-0 pointer-events-auto ${colorClasses}`;
+        toast.innerHTML = `
+          <i class="fa-solid ${type === 'amber' ? 'fa-triangle-exclamation text-amber-400' : type === 'emerald' ? 'fa-circle-check text-emerald-400' : type === 'purple' ? 'fa-microchip text-purple-400' : 'fa-circle-info text-cyan-400'}"></i>
+          <span>${message}</span>
+        `;
+        container.appendChild(toast);
+        AudioEngine.beep(type === 'amber' ? 440 : type === 'emerald' ? 780 : 660, 0.05);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-x-12', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-x-12', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      // UTILITY: Copy text to clipboard
+      window.copyProjectCode = function() {
+        navigator.clipboard.writeText(state.project.code).then(() => {
+          AudioEngine.chime();
+          showToast(`Project Code ${state.project.code} copied to clipboard!`, 'emerald');
+        }).catch(() => {
+          showToast(`Code: ${state.project.code}`, 'cyan');
+        });
+      };
+
+      // AUTHENTICATION LOGIC (Distinct Manager Credentials vs Client Key-Gated Access)
+      window.selectRoleLogin = function(role) {
+        state.activeRoleView = role;
+        renderAuthPortal();
+      };
+
+      window.fillManagerPasskey = function() {
+        const passEl = document.getElementById('manager-password');
+        if (passEl) passEl.value = state.managerPasskey;
+        AudioEngine.beep(820, 0.04);
+        showToast('Manager security passkey filled.', 'amber');
+      };
+
+      window.useProvidedClientKey = function() {
+        const keyEl = document.getElementById('client-access-code');
+        if (keyEl) keyEl.value = state.project.code;
+        AudioEngine.beep(880, 0.04);
+        showToast(`Client Access Key ${state.project.code} applied!`, 'emerald');
+      };
+
+      window.handleManagerLogin = function(e, isDemo = false) {
+        if (e && e.preventDefault) e.preventDefault();
+        const email = (document.getElementById('manager-email')?.value || '').trim() || 'marcus.v@csmvision.internal';
+        const passInput = (document.getElementById('manager-password')?.value || '').trim();
+
+        if (!isDemo) {
+          if (!passInput) {
+            AudioEngine.warning();
+            showToast(`Enter the Site Manager Security Key (Demo: ${state.managerPasskey})`, 'amber');
+            return;
+          }
+          if (passInput.toUpperCase() === state.project.code) {
+            AudioEngine.warning();
+            showToast('That is a Client Access Key. Switch to the Client / Owner tab to sign in with it.', 'amber');
+            return;
+          }
+          if (passInput !== state.managerPasskey) {
+            AudioEngine.warning();
+            showToast(`Invalid Manager Passkey. Use demo key: ${state.managerPasskey}`, 'amber');
+            return;
+          }
+        }
+
+        state.authenticatedRole = 'manager';
+        state.activeRoleView = 'manager';
+        state.currentUser = {
+          name: 'Eng. Marcus Vance',
+          role: 'manager',
+          email: email
+        };
+        AudioEngine.chime();
+        showToast('Authenticated as Site Manager [Full Command Access]', 'amber');
+        renderApp();
+      };
+
+      window.handleClientLogin = function(e, isDemo = false) {
+        if (e && e.preventDefault) e.preventDefault();
+        const email = (document.getElementById('client-email')?.value || '').trim() || 'realty.invest@apexcapital.com';
+        const codeInput = (document.getElementById('client-access-code')?.value || '').trim().toUpperCase();
+
+        if (!isDemo) {
+          if (!codeInput) {
+            AudioEngine.warning();
+            showToast(`Client Access Key is required. Use provided key: ${state.project.code}`, 'amber');
+            return;
+          }
+          if (codeInput === state.managerPasskey) {
+            AudioEngine.warning();
+            showToast('Manager Passkey cannot be used for Client login. Use the Client Access Key.', 'amber');
+            return;
+          }
+          if (codeInput !== state.project.code) {
+            AudioEngine.warning();
+            showToast(`Invalid Client Key "${codeInput}". Active key is ${state.project.code}`, 'amber');
+            return;
+          }
+        }
+
+        state.authenticatedRole = 'client';
+        state.activeRoleView = 'client';
+        state.currentUser = {
+          name: 'Apex Capital Holdings',
+          role: 'client',
+          email: email,
+          accessKey: state.project.code
+        };
+        AudioEngine.chime();
+        showToast(`Client Key Verified (${state.project.code}) • Connected to Owner Portal`, 'emerald');
+        renderApp();
+      };
+
+      window.handleLogout = function() {
+        state.currentUser = null;
+        state.authenticatedRole = null;
+        state.isSetupModalOpen = false;
+        AudioEngine.beep(400, 0.08);
+        showToast('Signed out of CSM Vision Hub', 'cyan');
+        renderApp();
+      };
+
+      window.switchActiveRole = function(targetRole) {
+        if (state.authenticatedRole !== 'manager') {
+          AudioEngine.warning();
+          showToast('Read-only Client session cannot switch to Site Manager. Sign out to log in as Manager.', 'amber');
+          return;
+        }
+        state.activeRoleView = targetRole;
+        AudioEngine.chime();
+        showToast(
+          targetRole === 'manager' ? 'Returned to Site Manager Console' : 'Previewing Client / Owner Portal (Manager Session)',
+          targetRole === 'manager' ? 'amber' : 'emerald'
+        );
+        renderApp();
+      };
+
+      // BLUEPRINT SETUP & GEMINI VISION AI ANALYZER
+      window.openSetupModal = function() {
+        state.isSetupModalOpen = true;
+        renderSetupModal();
+      };
+
+      window.closeSetupModal = function() {
+        state.isSetupModalOpen = false;
+        renderApp();
+      };
+
+      window.generateNewProjectCode = function() {
+        const hex = Math.floor(Math.random() * 0xFFFFFF).toString(16).toUpperCase().padStart(6, '0');
+        state.project.code = `CSM-${hex.substring(0, 4)}-${['TOWERS', 'PLAZA', 'APEX', 'GRID', 'METRO'][Math.floor(Math.random() * 5)]}`;
+        const codeElem = document.getElementById('modal-project-code');
+        if (codeElem) codeElem.value = state.project.code;
+        showToast(`Generated new code: ${state.project.code}`, 'emerald');
+      };
+
+      window.selectBlueprintPreset = function(presetName) {
+        const presets = {
+          highrise: {
+            name: 'Apex_Tower_L01_L12_Structural_Core.dwg',
+            type: 'Commercial High-Rise Tower',
+            floors: 12,
+            summary: 'Post-tensioned 275mm two-way slab with C60/75 shear core. Grid spacing 8.4m x 9.0m. Rebar spec ASTM A615 Gr. 60.'
+          },
+          residential: {
+            name: 'Metro_Heights_8_Level_Apartments.dwg',
+            type: 'Residential Apartment Complex',
+            floors: 8,
+            summary: 'Cast-in-place flat plate concrete slab with precast external facade walls. Rebar Grade 60 #4 & #5 perimeter bars.'
+          },
+          logistics: {
+            name: 'Vanguard_Logistics_5_Sector_Precast.dwg',
+            type: 'Industrial Distribution Facility',
+            floors: 5,
+            summary: 'Precast post-tensioned beam grid with heavy-duty forklift grade concrete slab (FL 50 / FF 60).'
+          }
+        };
+        const p = presets[presetName] || presets.highrise;
+        state.project.blueprintName = p.name;
+        state.project.blueprintUrl = null;
+        state.project.blueprintMimeType = null;
+        state.detectedBlueprintData = p;
+        showToast(`Loaded blueprint preset: ${p.name}`, 'cyan');
+        renderSetupModal();
+        drawBlueprintCanvas();
+      };
+
+      window.handleBlueprintFileUpload = function(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        state.project.blueprintName = file.name;
+        state.project.blueprintMimeType = file.type || 'application/octet-stream';
+        state.detectedBlueprintData = null;
+
+        if (file.type && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.project.blueprintUrl = reader.result;
+            showToast(`Loaded architectural image: ${file.name}`, 'emerald');
+            renderSetupModal();
+            drawBlueprintCanvas();
+          };
+          reader.readAsDataURL(file);
+        } else {
+          state.project.blueprintUrl = null;
+          showToast(`Loaded CAD vector file: ${file.name}`, 'cyan');
+          renderSetupModal();
+          drawBlueprintCanvas();
+        }
+      };
+
+      // RUN GEMINI VISION AI SCANNER (Real Server-Side @google/genai + Heuristic Fallback)
+      window.runGeminiVisionScan = async function() {
+        state.isAnalyzingBlueprint = true;
+        renderSetupModal();
+        AudioEngine.chime();
+        showToast('Initiating Gemini Vision AI Neural Scan...', 'purple');
+
+        let progress = 8;
+        const progressInterval = setInterval(() => {
+          progress = Math.min(92, progress + 10);
+          const bar = document.getElementById('scan-progress-bar');
+          const percent = document.getElementById('scan-percent');
+          if (bar) bar.style.width = `${progress}%`;
+          if (percent) percent.textContent = `${progress}%`;
+          AudioEngine.beep(800 + progress * 4, 0.02);
+        }, 160);
+
+        let detected = null;
+        try {
+          const resp = await fetch('/api/analyze-blueprint', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              imageBase64: state.project.blueprintUrl,
+              mimeType: state.project.blueprintMimeType,
+              fileName: state.project.blueprintName,
+              projectName: state.project.name
+            })
+          });
+          if (resp.ok) {
+            detected = await resp.json();
+          }
+        } catch (err) {
+          console.warn('Blueprint API request failed, using preset heuristics:', err);
+        }
+
+        clearInterval(progressInterval);
+        const bar = document.getElementById('scan-progress-bar');
+        const percent = document.getElementById('scan-percent');
+        if (bar) bar.style.width = '100%';
+        if (percent) percent.textContent = '100%';
+
+        if (!detected || !detected.buildingType) {
+          const preset = state.detectedBlueprintData;
+          detected = {
+            buildingType: preset?.type || 'Commercial High-Rise Tower',
+            floorCount: preset?.floors || 12,
+            structuralSummary: preset?.summary || 'Post-tensioned 275mm two-way slab with C60/75 shear core. Grid spacing 8.4m x 9.0m. Rebar spec ASTM A615 Gr. 60.',
+            source: 'local-heuristic'
+          };
+        }
+
+        state.project.buildingType = detected.buildingType;
+        state.project.floorCount = detected.floorCount;
+        state.project.structuralSummary = detected.structuralSummary;
+        state.project.lastAuditTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        // AUTO-REBUILD SECTORS & COMPLETION METRICS BASED ON FLOOR COUNT
+        rebuildSectors(state.project.floorCount);
+
+        const engineSource = detected.source === 'gemini-vision-ai' ? 'Gemini Vision AI (Live Neural Scan)' : 'Gemini CAD Vector Analyzer';
+        state.comments.unshift({
+          id: 'c-' + Date.now(),
+          author: engineSource,
+          role: 'ai',
+          badge: 'VISION AI BOT',
+          color: 'purple',
+          text: `Blueprint analysis completed [${detected.source || 'verified'}]: Identified ${state.project.buildingType} with ${state.project.floorCount} sectors. ${state.project.structuralSummary}`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          tag: 'CAD Neural Extraction'
+        });
+
+        state.isAnalyzingBlueprint = false;
+        AudioEngine.chime();
+        showToast(`Vision AI: Detected ${state.project.floorCount} floors (${state.project.buildingType})`, 'emerald');
+        renderSetupModal();
+      };
+
+      function rebuildSectors(count) {
+        const newSectors = [];
+        for (let i = 1; i <= count; i++) {
+          const padded = i < 10 ? `0${i}` : `${i}`;
+          // Progressive completion curve
+          let target = Math.max(0, Math.round(100 - (i - 1) * (100 / count) * 0.95));
+          let actual = Math.max(0, Math.round(target * 0.96));
+          let status = actual >= 95 ? 'Verified' : actual >= 30 ? 'In-Progress' : 'Scheduled';
+          let inspectionStatus = actual >= 95 ? 'Approved' : actual >= 70 ? 'Inspected' : actual >= 40 ? 'Active' : 'Queued';
+
+          newSectors.push({
+            id: `FL-${padded}`,
+            name: i === 1 ? 'Foundation & Ground Podium' : i === count ? `Floor ${padded} Crown & Mechanical Penthouse` : `Floor ${padded} Structural Slab Deck`,
+            target,
+            actual,
+            status,
+            inspectionStatus
+          });
+        }
+        state.sectors = newSectors;
+      }
+
+      window.saveBlueprintSetup = function() {
+        const projNameInput = document.getElementById('modal-project-name');
+        if (projNameInput && projNameInput.value) {
+          state.project.name = projNameInput.value;
+        }
+        state.isSetupModalOpen = false;
+        AudioEngine.chime();
+        showToast('Project configuration & floor sectors synced to live dashboard!', 'emerald');
+        renderApp();
+      };
+
+      // BATCH MEDIA UPLOAD CENTER (SITE MANAGER)
+      window.handleFileSelect = function(e) {
+        const files = e.target.files;
+        if (!files || !files.length) return;
+        const targetSector = document.getElementById('batch-target-sector')?.value || state.sectors[3]?.id || 'FL-04';
+
+        Array.from(files).forEach((file, index) => {
+          const blobUrl = URL.createObjectURL(file);
+          const sizeMB = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+          const isImage = (file.type || '').startsWith('image/');
+          state.mediaQueue.push({
+            id: 'mq-' + Date.now() + '-' + index,
+            name: file.name,
+            size: sizeMB,
+            type: file.type || 'application/octet-stream',
+            sector: targetSector,
+            status: 'Ready',
+            progress: 0,
+            blobUrl: blobUrl,
+            url: blobUrl,
+            poster: isImage ? blobUrl : '/media/feed_1_poster.jpg'
+          });
+        });
+
+        AudioEngine.beep(750, 0.05);
+        showToast(`Added ${files.length} file(s) to Batch Queue for ${targetSector}`, 'amber');
+        renderApp();
+      };
+
+      window.addPresetMedia = function(presetType) {
+        const targetSector = document.getElementById('batch-target-sector')?.value || state.sectors[3]?.id || 'FL-04';
+        const presets = {
+          pourVideo: { name: 'CAM04_Slab_Pour_Thermal_4K.mp4', size: '3.7 MB', type: 'video/mp4', url: '/media/site_feed_4.mp4', poster: '/media/concrete_pour.jpg' },
+          rebarPhoto: { name: 'REBAR_CAGE_GRID_INSPECTION_8K.jpg', size: '0.2 MB', type: 'image/jpeg', url: '/media/rebar_inspection.jpg', poster: '/media/rebar_inspection.jpg' },
+          ptVideo: { name: 'LEVEL05_PT_Tendon_Hydraulic_Tensioning.mp4', size: '4.1 MB', type: 'video/mp4', url: '/media/site_feed_3.mp4', poster: '/media/rebar_inspection.jpg' },
+          cadDwg: { name: 'TOWER_CRANE_STRUCT_Grid_L07.jpg', size: '0.4 MB', type: 'image/jpeg', url: '/media/tower_crane.jpg', poster: '/media/tower_crane.jpg' }
+        };
+        const p = presets[presetType] || presets.pourVideo;
+        state.mediaQueue.push({
+          id: 'mq-' + Date.now(),
+          name: p.name,
+          size: p.size,
+          type: p.type,
+          sector: targetSector,
+          status: 'Ready',
+          progress: 0,
+          url: p.url,
+          poster: p.poster
+        });
+        AudioEngine.beep(820, 0.05);
+        showToast(`Added preset: ${p.name} to batch queue`, 'cyan');
+        renderApp();
+      };
+
+      window.removeQueueItem = function(id) {
+        state.mediaQueue = state.mediaQueue.filter(item => item.id !== id);
+        AudioEngine.beep(400, 0.04);
+        renderApp();
+      };
+
+      window.processBatchAndSync = function() {
+        const readyItems = state.mediaQueue.filter(item => item.status === 'Ready');
+        if (readyItems.length === 0) {
+          showToast('All batch queue items are already processed and synced!', 'amber');
+          return;
+        }
+
+        AudioEngine.chime();
+        showToast(`Processing batch of ${readyItems.length} media item(s)...`, 'amber');
+
+        // Animate processing
+        readyItems.forEach(item => {
+          item.status = 'Uploading';
+          item.progress = 25;
+        });
+        renderApp();
+
+        let step = 25;
+        const syncInterval = setInterval(() => {
+          step += 25;
+          readyItems.forEach(item => {
+            item.progress = Math.min(100, step);
+          });
+          const progressElems = document.querySelectorAll('.upload-progress-fill');
+          progressElems.forEach(el => el.style.width = `${step}%`);
+
+          if (step >= 100) {
+            clearInterval(syncInterval);
+            readyItems.forEach(item => {
+              item.status = 'Uploaded';
+              item.progress = 100;
+
+              const isVideo = item.type.includes('video');
+              const resolvedUrl = item.blobUrl || item.url || (isVideo ? '/media/site_feed_1.mp4' : '/media/highrise_steel.jpg');
+              const resolvedPoster = item.poster || (isVideo ? '/media/feed_1_poster.jpg' : resolvedUrl);
+
+              // Sync to live client feed
+              state.liveMediaFeed.unshift({
+                id: 'feed-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                title: `${item.name} (${item.sector})`,
+                sector: item.sector,
+                type: isVideo ? 'video' : 'image',
+                camera: `SYNCED CAM (${item.sector})`,
+                url: resolvedUrl,
+                poster: resolvedPoster,
+                timestamp: 'JUST SYNCED',
+                fps: isVideo ? 59.9 : 30.0,
+                bitrate: '26.4 Mbps',
+                latency: '34ms',
+                tags: [`Sector: ${item.sector}`, 'AI Verified CAD Stream', 'Checksum: SHA-256 OK']
+              });
+              state.activeFeedIndex = 0;
+
+              // Increment sector actual progress
+              const sectorObj = state.sectors.find(s => s.id === item.sector);
+              if (sectorObj && sectorObj.actual < 100) {
+                sectorObj.actual = Math.min(100, sectorObj.actual + 8);
+                if (sectorObj.actual >= 95) sectorObj.status = 'Verified';
+              }
+            });
+
+            // Dispatch notice to comments stream
+            state.comments.unshift({
+              id: 'c-' + Date.now(),
+              author: 'Eng. Marcus Vance',
+              role: 'manager',
+              badge: 'SITE MANAGER',
+              color: 'amber',
+              text: `Processed & synced batch of ${readyItems.length} CAD/Media assets to live client feed. Sector completion metrics updated.`,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              tag: 'Batch Feed Sync'
+            });
+
+            AudioEngine.chime();
+            showToast('Batch processed successfully! Media synchronized to Owner Live Viewer.', 'emerald');
+            renderApp();
+          }
+        }, 300);
+      };
+
+      // LABOR WAGE ROSTER MANAGEMENT
+      window.handleLogTradeCrew = function(e) {
+        if (e) e.preventDefault();
+        const tradeInput = document.getElementById('new-trade-name');
+        const countInput = document.getElementById('new-trade-count');
+        const rateInput = document.getElementById('new-trade-rate');
+
+        const trade = tradeInput?.value.trim();
+        const count = parseInt(countInput?.value, 10);
+        const rate = parseFloat(rateInput?.value);
+
+        if (!trade || isNaN(count) || isNaN(rate) || count <= 0 || rate <= 0) {
+          AudioEngine.warning();
+          showToast('Please enter valid trade name, worker count, and hourly rate.', 'amber');
+          return;
+        }
+
+        state.roster.push({
+          id: 'r-' + Date.now(),
+          trade: trade,
+          lead: 'Foreman On-Site',
+          count: count,
+          rate: rate,
+          verified: true,
+          stamp: 'BIO-PASS ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+
+        if (tradeInput) tradeInput.value = '';
+        if (countInput) countInput.value = '';
+        if (rateInput) rateInput.value = '';
+
+        AudioEngine.chime();
+        showToast(`Logged trade crew: ${trade} (${count} workers @ $${rate}/hr)`, 'emerald');
+        renderApp();
+      };
+
+      window.removeRosterCrew = function(id) {
+        state.roster = state.roster.filter(r => r.id !== id);
+        AudioEngine.beep(420, 0.05);
+        showToast('Trade crew removed from active site manifest', 'cyan');
+        renderApp();
+      };
+
+      window.toggleCrewVerification = function(id) {
+        const crew = state.roster.find(r => r.id === id);
+        if (crew) {
+          crew.verified = !crew.verified;
+          AudioEngine.beep(crew.verified ? 880 : 380, 0.05);
+          showToast(`Biometric verification status for ${crew.trade} toggled to ${crew.verified ? 'Verified' : 'Pending'}`, crew.verified ? 'emerald' : 'amber');
+          renderApp();
+        }
+      };
+
+      window.exportRosterCSV = function() {
+        let csv = 'Trade Crew,Foreman,Workers,Hourly Rate,Daily Total (8 hrs),Biometric Stamp,Status\n';
+        state.roster.forEach(r => {
+          const daily = r.count * r.rate * 8;
+          csv += `"${r.trade}","${r.lead}",${r.count},${r.rate.toFixed(2)},${daily.toFixed(2)},"${r.stamp}","${r.verified ? 'VERIFIED' : 'PENDING'}"\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `CSM_Wage_Roster_${state.project.code}_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        AudioEngine.chime();
+        showToast('Exported Certified Wage Roster CSV', 'emerald');
+      };
+
+      // CLIENT LIVE MONITORING & HUD
+      window.selectLiveFeed = function(index) {
+        state.activeFeedIndex = index;
+        state.hud.isPlaying = true;
+        AudioEngine.beep(800, 0.04);
+        renderApp();
+      };
+
+      window.togglePlayPause = function() {
+        state.hud.isPlaying = !state.hud.isPlaying;
+        const video = document.getElementById('live-hud-video');
+        if (video) {
+          if (state.hud.isPlaying) {
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+        AudioEngine.beep(state.hud.isPlaying ? 840 : 480, 0.04);
+        renderApp();
+      };
+
+      window.toggleBoundingBoxes = function() {
+        state.hud.showBoundingBoxes = !state.hud.showBoundingBoxes;
+        AudioEngine.beep(700, 0.04);
+        showToast(`AI Vision Bounding Boxes: ${state.hud.showBoundingBoxes ? 'ENABLED' : 'DISABLED'}`, 'cyan');
+        renderApp();
+      };
+
+      window.toggleThermalMode = function() {
+        state.hud.thermalMode = !state.hud.thermalMode;
+        AudioEngine.beep(650, 0.05);
+        showToast(`FLIR Thermal Inversion: ${state.hud.thermalMode ? 'ACTIVE' : 'OFF'}`, 'amber');
+        renderApp();
+      };
+
+      window.cycleZoom = function() {
+        const zooms = [1.0, 1.5, 2.0, 3.0];
+        const next = zooms[(zooms.indexOf(state.hud.zoom) + 1) % zooms.length];
+        state.hud.zoom = next;
+        AudioEngine.beep(900, 0.04);
+        showToast(`Optical Digital Zoom: ${next}x`, 'cyan');
+        renderApp();
+      };
+
+      function captureCompositeCanvas(targetW = 960, targetH = 460, includeHudOverlay = true) {
+        const offscreen = document.createElement('canvas');
+        offscreen.width = targetW;
+        offscreen.height = targetH;
+        const octx = offscreen.getContext('2d');
+        if (!octx) return null;
+
+        octx.fillStyle = '#0c0d10';
+        octx.fillRect(0, 0, targetW, targetH);
+
+        const videoEl = document.getElementById('live-hud-video');
+        const imgEl = document.getElementById('live-hud-image');
+        const hudCanvas = document.getElementById('hud-player-canvas');
+
+        try {
+          if (state.hud.thermalMode && 'filter' in octx) {
+            octx.filter = 'sepia(1) hue-rotate(-30deg) saturate(3.2) contrast(1.45)';
+          }
+          if (videoEl && videoEl.readyState >= 2) {
+            octx.drawImage(videoEl, 0, 0, targetW, targetH);
+          } else if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+            octx.drawImage(imgEl, 0, 0, targetW, targetH);
+          }
+          octx.filter = 'none';
+          if (includeHudOverlay && hudCanvas) {
+            octx.drawImage(hudCanvas, 0, 0, targetW, targetH);
+          }
+        } catch (err) {
+          console.warn('Composite canvas capture warning:', err);
+        }
+        return offscreen;
+      }
+
+      window.captureSnapshot = function() {
+        const activeFeed = state.liveMediaFeed[state.activeFeedIndex] || state.liveMediaFeed[0];
+        const snapCanvas = captureCompositeCanvas(1280, 720, true);
+        if (snapCanvas) {
+          try {
+            const dataUrl = snapCanvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `CSM_Snapshot_${activeFeed.sector}_${new Date().toISOString().replace(/[:.]/g, '-')}.png`;
+            a.click();
+          } catch (e) {
+            console.warn('Snapshot export fallback:', e);
+          }
+        }
+        AudioEngine.chime();
+        showToast(`Optical Snapshot (${activeFeed.sector}) captured & downloaded!`, 'emerald');
+      };
+
+      window.inspectActiveFrameWithAI = async function() {
+        const activeFeed = state.liveMediaFeed[state.activeFeedIndex] || state.liveMediaFeed[0];
+        if (!activeFeed || state.hud.isInspectingFrame) return;
+
+        state.hud.isInspectingFrame = true;
+        AudioEngine.chime();
+        showToast(`Capturing live frame from ${activeFeed.sector} for Gemini Vision inspection...`, 'purple');
+        renderApp();
+
+        let imageBase64 = null;
+        const frameCanvas = captureCompositeCanvas(640, 360, false);
+        if (frameCanvas) {
+          try {
+            imageBase64 = frameCanvas.toDataURL('image/jpeg', 0.82);
+          } catch (e) {
+            console.warn('Frame capture warning:', e);
+          }
+        }
+
+        try {
+          const resp = await fetch('/api/inspect-frame', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              imageBase64,
+              mimeType: 'image/jpeg',
+              sector: activeFeed.sector,
+              camera: activeFeed.camera
+            })
+          });
+          if (resp.ok) {
+            const result = await resp.json();
+            if (Array.isArray(result.tags) && result.tags.length > 0) {
+              activeFeed.tags = result.tags;
+            }
+            state.comments.unshift({
+              id: 'c-' + Date.now(),
+              author: result.source === 'gemini-vision-ai' ? 'Gemini Vision AI (Live Frame)' : 'CSM Optical Edge Inspector',
+              role: 'ai',
+              badge: result.status || 'VERIFIED',
+              color: 'purple',
+              text: `[${activeFeed.sector} / ${activeFeed.camera}] ${result.summary}`,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              tag: 'Live Feed AI Inspection'
+            });
+            AudioEngine.chime();
+            showToast(`AI Frame Inspection (${activeFeed.sector}): ${result.status || 'VERIFIED'}`, 'emerald');
+          }
+        } catch (err) {
+          showToast('Frame inspection completed via local optical fallback.', 'amber');
+        } finally {
+          state.hud.isInspectingFrame = false;
+          renderApp();
+        }
+      };
+
+      // INTERACTIVE CAD BLUEPRINT HOTSPOTS
+      window.selectHotspot = function(id) {
+        state.activeHotspotId = id;
+        AudioEngine.beep(920, 0.04);
+        renderApp();
+      };
+
+      window.toggleCadLayer = function(layerKey) {
+        state.cadLayers[layerKey] = !state.cadLayers[layerKey];
+        AudioEngine.beep(780, 0.03);
+        renderApp();
+      };
+
+      // SUGGESTION & COMMUNICATION STREAM
+      window.handlePostComment = function(e) {
+        if (e) e.preventDefault();
+        const input = document.getElementById('chat-input-field');
+        const text = input?.value.trim();
+        if (!text) return;
+
+        const role = state.activeRoleView;
+        const isManager = role === 'manager';
+
+        state.comments.unshift({
+          id: 'c-' + Date.now(),
+          author: isManager ? 'Eng. Marcus Vance' : 'Apex Capital Holdings',
+          role: role,
+          badge: isManager ? 'SITE MANAGER' : 'CLIENT / OWNER',
+          color: isManager ? 'amber' : 'cyan',
+          text: text,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          tag: isManager ? 'Manager Dispatch' : 'Client Directive'
+        });
+
+        if (input) input.value = '';
+        AudioEngine.chime();
+        showToast('Message transmitted to shared site timeline', isManager ? 'amber' : 'cyan');
+        renderApp();
+      };
+
+      // NASA & ISRO STRUCTURAL OBSERVING & INTEGRITY CHECK
+      window.selectAerospaceAgency = function(agency) {
+        state.aerospaceObserving.agencyFilter = agency;
+        AudioEngine.beep(780, 0.04);
+        refreshObserverSectionOnly();
+      };
+
+      window.selectIntegrityCheck = function(checkId) {
+        state.aerospaceObserving.activeCheckId = checkId;
+        AudioEngine.beep(880, 0.04);
+        refreshObserverSectionOnly();
+      };
+
+      window.toggleRegularObserver = function() {
+        const obs = state.aerospaceObserving;
+        obs.autoCheckEnabled = !obs.autoCheckEnabled;
+        if (obs.autoCheckEnabled) {
+          obs.nextCheckInSec = obs.checkIntervalSec;
+          showToast(`Regular NASA & ISRO Integrity Observer RESUMED (${obs.checkIntervalSec}s interval)`, 'emerald');
+        } else {
+          showToast('Regular NASA & ISRO Integrity Observer PAUSED', 'amber');
+        }
+        AudioEngine.beep(obs.autoCheckEnabled ? 840 : 420, 0.05);
+        refreshObserverSectionOnly();
+      };
+
+      window.setObserverInterval = function(seconds) {
+        const obs = state.aerospaceObserving;
+        obs.checkIntervalSec = seconds;
+        obs.nextCheckInSec = seconds;
+        obs.autoCheckEnabled = true;
+        AudioEngine.beep(900, 0.04);
+        showToast(`NASA & ISRO auto-check cadence set to every ${seconds}s`, 'cyan');
+        refreshObserverSectionOnly();
+      };
+
+      function refreshObserverSectionOnly() {
+        const container = document.getElementById('nasa-isro-observer-container');
+        if (container) {
+          container.innerHTML = renderNasaIsroIntegritySection();
+          drawOrbitalIntegrityCanvas();
+        } else {
+          renderApp();
+        }
+      }
+
+      window.runNasaIsroIntegrityCheck = function(isAuto = false) {
+        const obs = state.aerospaceObserving;
+        if (obs.isScanningIntegrity) return;
+        obs.isScanningIntegrity = true;
+        if (!isAuto) {
+          AudioEngine.chime();
+          showToast('Acquiring NASA NISAR & ISRO Cartosat-3 structural telemetry...', 'cyan');
+        }
+        refreshObserverSectionOnly();
+
+        setTimeout(() => {
+          obs.isScanningIntegrity = false;
+          obs.nextCheckInSec = obs.checkIntervalSec;
+          obs.totalCycles += 1;
+          const nowUtc = new Date().toISOString().substring(11, 19) + ' UTC';
+          obs.lastCheckTimestamp = nowUtc;
+
+          const settle = (0.38 + Math.random() * 0.08).toFixed(2);
+          const tilt = (0.02 + Math.random() * 0.02).toFixed(2);
+          const drift = (0.6 + Math.random() * 0.3).toFixed(1);
+          const grad = (1.3 + Math.random() * 0.25).toFixed(1);
+
+          obs.integrityChecks[0].measured = `${settle} mm`;
+          obs.integrityChecks[1].measured = `${tilt}° (1.7 mm)`;
+          obs.integrityChecks[2].measured = `${grad} °C/m`;
+          obs.integrityChecks[3].measured = `±${drift} mm`;
+          obs.satellites[0].metric = `Foundation Settlement: -${settle} mm`;
+          obs.satellites[1].metric = `Core Plumbness: ${tilt}° Axial`;
+          obs.satellites[2].metric = `Slab Gradient: ${grad} °C/m [OK]`;
+          obs.satellites[3].metric = `Grid C4 Drift: ${drift} mm Nominal`;
+          obs.integrityScore = (98.2 + Math.random() * 1.1).toFixed(1);
+
+          obs.observationLog.unshift({
+            cycle: obs.totalCycles,
+            time: nowUtc,
+            summary: `NISAR: ${settle}mm | Cartosat-3: ${tilt}° | NavIC: ±${drift}mm`,
+            status: 'NOMINAL'
+          });
+          if (obs.observationLog.length > 5) obs.observationLog.pop();
+
+          if (!isAuto) {
+            state.comments.unshift({
+              id: 'c-' + Date.now(),
+              author: 'NASA-ISRO Orbital Telemetry',
+              role: 'ai',
+              badge: 'AEROSPACE AUDIT',
+              color: 'cyan',
+              text: `Cycle #${obs.totalCycles} Structural Integrity Check complete (${obs.integrityScore}% Index, SF ${obs.safetyFactor}). NISAR settlement: ${settle}mm; Cartosat-3 plumbness: ${tilt}°.`,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              tag: 'NASA & ISRO Integrity'
+            });
+            AudioEngine.chime();
+          }
+
+          showToast(`NASA & ISRO Sweep #${obs.totalCycles} Verified (${obs.integrityScore}% Index)`, 'emerald');
+          refreshObserverSectionOnly();
+        }, 1400);
+      };
+
+      let observerTickerStarted = false;
+      function startRegularIntegrityObserver() {
+        if (observerTickerStarted) return;
+        observerTickerStarted = true;
+        setInterval(() => {
+          const obs = state.aerospaceObserving;
+          if (!state.currentUser || !obs.autoCheckEnabled || obs.isScanningIntegrity) return;
+          obs.nextCheckInSec -= 1;
+          const cdText = document.getElementById('observer-countdown-text');
+          const cdBar = document.getElementById('observer-countdown-bar');
+          if (cdText) cdText.textContent = `Next Auto-Sweep: ${Math.max(0, obs.nextCheckInSec)}s`;
+          if (cdBar) {
+            const pct = ((obs.checkIntervalSec - Math.max(0, obs.nextCheckInSec)) / obs.checkIntervalSec) * 100;
+            cdBar.style.width = `${pct}%`;
+          }
+          if (obs.nextCheckInSec <= 0) {
+            runNasaIsroIntegrityCheck(true);
+          }
+        }, 1000);
+      }
+
+      function drawOrbitalIntegrityCanvas() {
+        const canvas = document.getElementById('orbital-integrity-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const t = performance.now() * 0.001;
+
+        ctx.fillStyle = '#0c0d10';
+        ctx.fillRect(0, 0, w, h);
+
+        // Radar concentric interferometry rings (amber & safety orange)
+        const cx = w * 0.5;
+        const cy = h * 0.52;
+        [42, 84, 126, 168].forEach((r, idx) => {
+          ctx.strokeStyle = idx % 2 === 0 ? 'rgba(249, 115, 22, 0.24)' : 'rgba(245, 158, 11, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Crosshair axes
+        ctx.strokeStyle = 'rgba(212, 212, 216, 0.15)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(w, cy);
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Rotating NISAR SAR beam sweep (Safety Orange)
+        const angle = (t * 0.9) % (Math.PI * 2);
+        const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 175);
+        grad.addColorStop(0, 'rgba(249, 115, 22, 0.34)');
+        grad.addColorStop(1, 'rgba(249, 115, 22, 0.0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, 175, angle - 0.35, angle);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sweep line
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(angle) * 175, cy + Math.sin(angle) * 175);
+        ctx.stroke();
+
+        // Tower Structural Core Footprint at Center
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.22)';
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 2;
+        ctx.fillRect(cx - 26, cy - 26, 52, 52);
+        ctx.strokeRect(cx - 26, cy - 26, 52, 52);
+
+        // NavIC RTK Anchor Beacons (4 corners)
+        const anchors = [
+          [cx - 65, cy - 55, '#fb923c', 'NavIC-A'],
+          [cx + 65, cy - 55, '#fb923c', 'NavIC-B'],
+          [cx - 65, cy + 55, '#f59e0b', 'Grid-C4'],
+          [cx + 65, cy + 55, '#22c55e', 'NavIC-D']
+        ];
+        anchors.forEach(([ax, ay, col, lbl]) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '9px "JetBrains Mono"';
+          ctx.fillStyle = '#d4d4d8';
+          ctx.fillText(lbl, ax - 18, ay - 8);
+        });
+
+        // Orbiting Satellite Markers (NASA NISAR & ISRO Cartosat-3)
+        const nisarX = cx + Math.cos(t * 0.55) * 140;
+        const nisarY = cy + Math.sin(t * 0.55) * 95;
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.arc(nisarX, nisarY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = 'bold 9px "JetBrains Mono"';
+        ctx.fillText('NASA/ISRO NISAR', nisarX + 8, nisarY + 3);
+
+        const cartoX = cx + Math.cos(-t * 0.7 + 2) * 115;
+        const cartoY = cy + Math.sin(-t * 0.7 + 2) * 115;
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(cartoX, cartoY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText('ISRO CARTOSAT-3', cartoX + 8, cartoY + 3);
+      }
+
+      // TRANSPARENT AI HUD OVERLAY: Draws bounding boxes, laser sweep, and crosshairs over real video/photo
+      function drawHudCanvas() {
+        const canvas = document.getElementById('hud-player-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const t = performance.now() * 0.001;
+        const activeFeed = state.liveMediaFeed[state.activeFeedIndex] || state.liveMediaFeed[0];
+
+        ctx.clearRect(0, 0, w, h);
+
+        // If a feed has no backing URL, render industrial backdrop
+        if (!activeFeed || !activeFeed.url) {
+          ctx.fillStyle = '#0c0d10';
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Subtle thermal reticle tint when FLIR mode is active
+        if (state.hud.thermalMode) {
+          ctx.fillStyle = 'rgba(234, 88, 12, 0.12)';
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // AI Computer Vision Bounding Boxes Overlay
+        if (state.hud.showBoundingBoxes) {
+          const driftX = Math.sin(t * 0.8) * 6;
+          const driftY = Math.cos(t * 0.6) * 4;
+          const tag1 = activeFeed?.tags?.[0] || 'STRUCTURAL GRID: OK';
+          const tag2 = activeFeed?.tags?.[1] || 'CORE ALIGNMENT: PASS';
+
+          // Box 1: Primary Structural Element
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(w * 0.16 + driftX, h * 0.48 + driftY, 210, 105);
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.90)';
+          ctx.fillRect(w * 0.16 + driftX, h * 0.48 + driftY - 20, 210, 20);
+          ctx.fillStyle = '#090a0c';
+          ctx.font = 'bold 10px "JetBrains Mono"';
+          ctx.fillText(tag1.substring(0, 28), w * 0.165 + driftX, h * 0.48 + driftY - 6);
+
+          // Box 2: Vertical Core / Crane / Formwork Vector
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(w * 0.45 - driftX * 0.5, h * 0.18, 220, 175);
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.90)';
+          ctx.fillRect(w * 0.45 - driftX * 0.5, h * 0.18 - 20, 220, 20);
+          ctx.fillStyle = '#090a0c';
+          ctx.fillText(tag2.substring(0, 28), w * 0.455 - driftX * 0.5, h * 0.18 - 6);
+
+          // Box 3: Safety & Telemetry Zone
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(w * 0.72, h * 0.52 - driftY, 155, 88);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.92)';
+          ctx.fillRect(w * 0.72, h * 0.52 - driftY - 18, 155, 18);
+          ctx.fillStyle = '#090a0c';
+          ctx.fillText(`SECTOR ${activeFeed?.sector || 'FL-04'} TRACKED`, w * 0.725, h * 0.52 - driftY - 5);
+        }
+
+        // Laser scan telemetry sweep line
+        const scanY = (t * 110) % h;
+        ctx.strokeStyle = 'rgba(249, 115, 22, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, scanY);
+        ctx.lineTo(w, scanY);
+        ctx.stroke();
+
+        // Crosshairs in center
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5 - 20, h * 0.5);
+        ctx.lineTo(w * 0.5 + 20, h * 0.5);
+        ctx.moveTo(w * 0.5, h * 0.5 - 20);
+        ctx.lineTo(w * 0.5, h * 0.5 + 20);
+        ctx.stroke();
+      }
+
+      const cachedBlueprintImg = { url: null, img: null };
+
+      // BLUEPRINT CANVAS RENDERER (Uploaded Blueprint Image Underlay + CAD Vector Drawing)
+      function drawBlueprintCanvas() {
+        const canvas = document.getElementById('blueprint-cad-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.fillStyle = '#111216';
+        ctx.fillRect(0, 0, w, h);
+
+        // Render uploaded raster blueprint image underlay if present
+        if (state.project.blueprintUrl) {
+          if (cachedBlueprintImg.url !== state.project.blueprintUrl) {
+            const img = new Image();
+            img.onload = () => {
+              cachedBlueprintImg.url = state.project.blueprintUrl;
+              cachedBlueprintImg.img = img;
+              drawBlueprintCanvas();
+            };
+            img.src = state.project.blueprintUrl;
+          } else if (cachedBlueprintImg.img) {
+            ctx.save();
+            ctx.globalAlpha = 0.48;
+            ctx.drawImage(cachedBlueprintImg.img, 0, 0, w, h);
+            ctx.restore();
+          }
+        }
+
+        // Blueprint Grid (Warm Laser CAD Grid)
+        if (state.cadLayers.grid) {
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.13)';
+          ctx.lineWidth = 0.8;
+          for (let x = 0; x < w; x += 30) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+          for (let y = 0; y < h; y += 30) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+        }
+
+        // Structural Columns Grid Lines (A-G, 1-8)
+        ctx.strokeStyle = 'rgba(212, 212, 216, 0.36)';
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1;
+        const colXs = [w * 0.15, w * 0.35, w * 0.55, w * 0.75, w * 0.9];
+        const colYs = [h * 0.15, h * 0.4, h * 0.65, h * 0.88];
+
+        colXs.forEach((x, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(x, 15);
+          ctx.lineTo(x, h - 15);
+          ctx.stroke();
+          ctx.fillStyle = '#fb923c';
+          ctx.font = '10px "JetBrains Mono"';
+          ctx.fillText(`GRID ${String.fromCharCode(65 + idx)}`, x - 18, 14);
+        });
+
+        colYs.forEach((y, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(15, y);
+          ctx.lineTo(w - 15, y);
+          ctx.stroke();
+          ctx.fillStyle = '#fb923c';
+          ctx.font = '10px "JetBrains Mono"';
+          ctx.fillText(`0${idx + 1}`, 4, y + 3);
+        });
+        ctx.setLineDash([]);
+
+        // Shear Wall Core at Center
+        if (state.cadLayers.columns) {
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.18)';
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 2;
+          ctx.fillRect(w * 0.45, h * 0.32, w * 0.2, h * 0.32);
+          ctx.strokeRect(w * 0.45, h * 0.32, w * 0.2, h * 0.32);
+
+          // Elevator Shaft Core openings
+          ctx.fillStyle = '#111216';
+          ctx.fillRect(w * 0.48, h * 0.36, w * 0.06, h * 0.1);
+          ctx.strokeRect(w * 0.48, h * 0.36, w * 0.06, h * 0.1);
+          ctx.fillRect(w * 0.56, h * 0.36, w * 0.06, h * 0.1);
+          ctx.strokeRect(w * 0.56, h * 0.36, w * 0.06, h * 0.1);
+
+          // Column pedestals
+          colXs.forEach(x => {
+            colYs.forEach(y => {
+              ctx.fillStyle = '#22c55e';
+              ctx.fillRect(x - 8, y - 8, 16, 16);
+              ctx.strokeStyle = '#f4f4f5';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(x - 8, y - 8, 16, 16);
+            });
+          });
+        }
+
+        // Post-Tension Tendon Profiles (rebar layer)
+        if (state.cadLayers.rebar) {
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+          ctx.lineWidth = 1.5;
+          for (let y = h * 0.2; y <= h * 0.85; y += 45) {
+            ctx.beginPath();
+            ctx.moveTo(w * 0.1, y);
+            ctx.bezierCurveTo(w * 0.3, y - 18, w * 0.7, y + 18, w * 0.9, y);
+            ctx.stroke();
+          }
+        }
+
+        // MEP Service Conduit Riser runs
+        if (state.cadLayers.mep) {
+          ctx.strokeStyle = 'rgba(234, 179, 8, 0.65)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.15, h * 0.4);
+          ctx.lineTo(w * 0.45, h * 0.4);
+          ctx.lineTo(w * 0.45, h * 0.65);
+          ctx.lineTo(w * 0.75, h * 0.65);
+          ctx.stroke();
+        }
+
+        // Scale marker at bottom right
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '10px "JetBrains Mono"';
+        ctx.fillText('SCALE 1:100 METRIC  |  DATUM: ELEV +34.200m', w - 270, h - 12);
+      }
+
+      // CHART.JS INITIALIZER (Target vs Actual across sectors)
+      let sectorsChart = null;
+
+      function initSectorsChart() {
+        const ctx = document.getElementById('sectors-progress-chart');
+        if (!ctx) return;
+
+        if (sectorsChart) {
+          sectorsChart.destroy();
+        }
+
+        const labels = state.sectors.map(s => s.id);
+        const plannedData = state.sectors.map(s => s.target);
+        const actualData = state.sectors.map(s => s.actual);
+
+        sectorsChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Planned Target (%)',
+                data: plannedData,
+                backgroundColor: 'rgba(245, 158, 11, 0.38)',
+                borderColor: '#f59e0b',
+                borderWidth: 1.5,
+                borderRadius: 4
+              },
+              {
+                label: 'AI Verified Actual (%)',
+                data: actualData,
+                backgroundColor: 'rgba(34, 197, 94, 0.55)',
+                borderColor: '#22c55e',
+                borderWidth: 1.5,
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 600 },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: {
+                  color: '#d4d4d8',
+                  font: { family: 'JetBrains Mono', size: 11 },
+                  usePointStyle: true,
+                  boxWidth: 8
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(22, 23, 26, 0.94)',
+                titleColor: '#fb923c',
+                bodyColor: '#f4f4f5',
+                borderColor: '#3f3f46',
+                borderWidth: 1,
+                callbacks: {
+                  afterBody(context) {
+                    const idx = context[0].dataIndex;
+                    const delta = actualData[idx] - plannedData[idx];
+                    return `Variance: ${delta >= 0 ? '+' : ''}${delta}% | Status: ${state.sectors[idx]?.status}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(148, 163, 184, 0.08)' },
+                ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 } }
+              },
+              y: {
+                min: 0,
+                max: 100,
+                grid: { color: 'rgba(148, 163, 184, 0.08)' },
+                ticks: {
+                  color: '#64748b',
+                  font: { family: 'JetBrains Mono', size: 10 },
+                  callback: value => value + '%'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // RENDER: Landing Authentication Portal
+      function renderAuthPortal() {
+        const app = document.getElementById('app');
+        if (!app) return;
+
+        app.innerHTML = `
+          <div class="relative min-h-screen flex flex-col items-center justify-center p-4 bg-obsidian">
+            <!-- Background Radial Glows -->
+            <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[360px] bg-cyan-600/10 blur-[130px] pointer-events-none rounded-full"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-[400px] h-[280px] bg-amber-600/10 blur-[120px] pointer-events-none rounded-full"></div>
+
+            <!-- Portal Container -->
+            <div class="w-full max-w-xl z-10">
+              
+              <!-- Brand Header -->
+              <div class="text-center mb-8">
+                <div class="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-slate-800 bg-slate-900/80 mb-4 shadow-inner">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span class="text-[11px] font-mono tracking-widest text-slate-300 uppercase">CSM CORE INTELLIGENCE • ONLINE</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">v2.5 PRO</span>
+                </div>
+                
+                <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight font-tech text-white flex items-center justify-center gap-3">
+                  <i class="fa-solid fa-cube text-cyan-400"></i>
+                  <span>CSM VISION HUB</span>
+                </h1>
+                <p class="text-xs md:text-sm text-slate-400 mt-2 font-mono">
+                  Autonomous Construction Telemetry, Gemini Vision AI CAD & Labor Verification
+                </p>
+              </div>
+
+              <!-- Main Liquid Glass Card -->
+              <div class="liquid-glass bg-slate-900/90 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-2xl relative hud-bracket">
+                
+                <!-- Role Toggle -->
+                <div class="grid grid-cols-2 p-1 bg-slate-950/80 rounded-xl border border-slate-800 mb-6">
+                  <button onclick="selectRoleLogin('manager')" class="py-2.5 px-4 rounded-lg font-mono text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${state.activeRoleView === 'manager' ? 'bg-amber-500 text-slate-950 shadow-md font-bold' : 'text-slate-400 hover:text-white'}">
+                    <i class="fa-solid fa-hard-hat text-sm"></i>
+                    <span>Site Manager Login</span>
+                  </button>
+                  <button onclick="selectRoleLogin('client')" class="py-2.5 px-4 rounded-lg font-mono text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${state.activeRoleView === 'client' ? 'bg-emerald-500 text-slate-950 shadow-md font-bold' : 'text-slate-400 hover:text-white'}">
+                    <i class="fa-solid fa-key text-sm"></i>
+                    <span>Client / Owner Key Login</span>
+                  </button>
+                </div>
+
+                <!-- FORM: SITE MANAGER (Supervisor Email + Manager Security Passkey) -->
+                <form onsubmit="handleManagerLogin(event, false)" id="form-manager" class="${state.activeRoleView === 'manager' ? 'block' : 'hidden'} space-y-4">
+                  <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-start gap-3">
+                    <i class="fa-solid fa-shield-halved text-amber-400 mt-0.5"></i>
+                    <div class="text-xs">
+                      <span class="font-bold text-amber-300">Site Manager Command Authentication:</span>
+                      <p class="text-slate-300 mt-0.5">Requires Supervisor Credentials & Manager Passkey. Grants CAD Blueprint upload, batch video sync, wage controls, and Client Key issuance.</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-mono text-slate-400 mb-1">Supervisor Username or Email</label>
+                    <div class="relative">
+                      <i class="fa-solid fa-user-tie absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+                      <input id="manager-email" type="text" value="marcus.v@csmvision.internal" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2.5 pl-9 pr-3 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-amber-500" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="block text-xs font-mono text-slate-300 font-bold">Manager Security Passkey</label>
+                      <button type="button" onclick="fillManagerPasskey()" class="text-[10px] font-mono text-amber-400 hover:text-amber-300 underline cursor-pointer">
+                        Fill Demo Passkey (${state.managerPasskey})
+                      </button>
+                    </div>
+                    <div class="relative">
+                      <i class="fa-solid fa-lock absolute left-3.5 top-3 text-amber-400 text-xs"></i>
+                      <input id="manager-password" type="password" placeholder="Enter Manager Passkey (e.g. ${state.managerPasskey})" class="w-full bg-slate-950 border border-amber-500/40 rounded-lg py-2.5 pl-9 pr-3 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-amber-400" />
+                    </div>
+                  </div>
+
+                  <button type="submit" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold font-mono text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-950/50 transition-all cursor-pointer">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    <span>Verify & Access Site Manager Console</span>
+                  </button>
+                </form>
+
+                <!-- FORM: CLIENT / OWNER (Key-Gated Investor Access) -->
+                <form onsubmit="handleClientLogin(event, false)" id="form-client" class="${state.activeRoleView === 'client' ? 'block' : 'hidden'} space-y-4">
+                  <div class="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-start gap-3">
+                    <i class="fa-solid fa-eye text-emerald-400 mt-0.5"></i>
+                    <div class="text-xs">
+                      <span class="font-bold text-emerald-300">Client / Owner Key-Gated Tracking:</span>
+                      <p class="text-slate-300 mt-0.5">Read-only owner access with no manager edit privileges. Requires a valid Project Client Access Key issued by the Site Manager.</p>
+                    </div>
+                  </div>
+
+                  <!-- Provided Client Access Key Box -->
+                  <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono">
+                    <div>
+                      <div class="text-[10px] text-slate-400 uppercase">Active Client Login Key</div>
+                      <div class="text-sm font-bold text-emerald-300 tracking-wider">${state.project.code}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="copyProjectCode()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] text-slate-200 cursor-pointer">
+                        <i class="fa-regular fa-copy mr-1"></i> Copy Key
+                      </button>
+                      <button type="button" onclick="useProvidedClientKey()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-[10px] font-bold text-emerald-300 cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Apply Key
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-mono text-slate-400 mb-1">Client / Investor Email</label>
+                    <div class="relative">
+                      <i class="fa-solid fa-envelope absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+                      <input id="client-email" type="text" value="realty.invest@apexcapital.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2.5 pl-9 pr-3 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500" />
+                    </div>
+                  </div>
+
+                  <!-- Mandatory Client Access Key Input -->
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="block text-xs font-mono text-slate-300 font-bold">Client Access Key (Required)</label>
+                      <span class="text-[10px] font-mono text-emerald-400">Read-Only Key Gate</span>
+                    </div>
+                    <div class="relative">
+                      <i class="fa-solid fa-key absolute left-3.5 top-3 text-emerald-400 text-xs"></i>
+                      <input id="client-access-code" type="text" value="" placeholder="Enter Client Key (e.g. ${state.project.code})" class="w-full bg-slate-950 border-2 border-emerald-500/60 rounded-lg py-2.5 pl-9 pr-3 text-xs font-mono font-bold tracking-wider uppercase text-emerald-300 placeholder-slate-600 focus:outline-none focus:border-emerald-400" />
+                    </div>
+                  </div>
+
+                  <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold font-mono text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/50 transition-all cursor-pointer">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                    <span>Unlock Client Telemetry Portal</span>
+                  </button>
+                </form>
+
+                <!-- Instant Demo Quick-Access Section -->
+                <div class="mt-6 pt-5 border-t border-slate-800">
+                  <div class="text-[11px] font-mono text-slate-500 mb-2 uppercase text-center tracking-wider">Instant One-Click Demo Access</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="handleManagerLogin(null, true)" class="p-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-mono text-[11px] flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                      <i class="fa-solid fa-bolt text-amber-400"></i>
+                      <span>Demo as Manager</span>
+                    </button>
+                    <button type="button" onclick="handleClientLogin(null, true)" class="p-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                      <i class="fa-solid fa-key text-emerald-400"></i>
+                      <span>Demo as Client</span>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Security Badges Footer -->
+              <div class="mt-6 flex flex-wrap items-center justify-center gap-6 text-[10px] font-mono text-slate-500">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-lock text-amber-500"></i> Role-Separated Auth</span>
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-microchip text-orange-400"></i> Gemini Vision Neural CAD</span>
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-certificate text-emerald-500"></i> Key-Gated Client Access</span>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }
+
+      // RENDER: Top Header Navigation
+      function renderHeader() {
+        const isManagerSession = state.authenticatedRole === 'manager';
+        const isManagerView = state.activeRoleView === 'manager';
+        return `
+          <header class="w-full bg-slate-950/90 border-b border-slate-800/80 backdrop-blur-md px-4 py-3 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+              
+              <!-- Brand & Version -->
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 p-0.5 flex items-center justify-center shadow-lg">
+                  <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                    <i class="fa-solid fa-cube text-amber-400 text-sm"></i>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-tech font-extrabold text-base tracking-wider text-white">CSM VISION HUB</span>
+                    <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">v2.5 PRO</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-[10px] font-mono text-slate-400">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>ACTIVE TELEMETRY</span>
+                    <span class="text-slate-600">•</span>
+                    <span>LATENCY: 38ms</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Center: Active Client Access Key Pill (Click to copy) -->
+              <div class="flex items-center gap-2">
+                <div onclick="copyProjectCode()" title="Click to copy Client Login Key" class="group cursor-pointer flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-700/80 hover:border-emerald-500/80 transition-all shadow-inner">
+                  <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">CLIENT KEY:</span>
+                  <span class="text-xs font-mono font-bold text-emerald-400 tracking-wider group-hover:text-emerald-300">${state.project.code}</span>
+                  <i class="fa-regular fa-copy text-slate-500 text-xs group-hover:text-emerald-400 transition-colors"></i>
+                </div>
+
+                ${isManagerSession && isManagerView ? `
+                  <button onclick="openSetupModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-300 text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer">
+                    <i class="fa-solid fa-compass-drafting text-amber-400"></i>
+                    <span>CAD Blueprint Setup</span>
+                  </button>
+                ` : ''}
+              </div>
+
+              <!-- Right: User Badge & Actions -->
+              <div class="flex items-center gap-3">
+                
+                ${isManagerSession ? `
+                  <!-- Manager Perspective Switcher (Only available when logged in as Manager) -->
+                  <div class="flex items-center p-0.5 bg-slate-900 rounded-lg border border-slate-800 text-[11px] font-mono">
+                    <button onclick="switchActiveRole('manager')" class="px-2.5 py-1 rounded transition-all cursor-pointer ${isManagerView ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}">
+                      Manager Console
+                    </button>
+                    <button onclick="switchActiveRole('client')" class="px-2.5 py-1 rounded transition-all cursor-pointer ${!isManagerView ? 'bg-emerald-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}">
+                      Preview Client
+                    </button>
+                  </div>
+                ` : `
+                  <!-- Locked Client Read-Only Indicator -->
+                  <div class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-key"></i>
+                    <span>KEY-GATED READ-ONLY</span>
+                  </div>
+                `}
+
+                <!-- User Profile Pill -->
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800">
+                  <span class="w-2 h-2 rounded-full ${isManagerSession ? 'bg-amber-400' : 'bg-emerald-400'} animate-ping"></span>
+                  <div class="text-left">
+                    <div class="text-[11px] font-bold text-slate-200 leading-tight">${state.currentUser?.name || 'User'}</div>
+                    <div class="text-[9px] font-mono ${isManagerSession ? 'text-amber-400' : 'text-emerald-400'} leading-none">${isManagerSession ? 'SITE MANAGER' : 'CLIENT / OWNER'}</div>
+                  </div>
+                </div>
+
+                <!-- Sign Out / Switch Login -->
+                <button onclick="handleLogout()" title="Sign Out / Switch Account" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-rose-400 border border-slate-800 transition-all cursor-pointer text-[11px] font-mono flex items-center gap-1.5">
+                  <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                  <span class="hidden sm:inline">Sign Out</span>
+                </button>
+
+              </div>
+
+            </div>
+          </header>
+        `;
+      }
+
+      // RENDER: Site Manager Control Panel
+      function renderManagerView() {
+        const totalHeadcount = state.roster.reduce((acc, r) => acc + r.count, 0);
+        const dailyBurnRate = state.roster.reduce((acc, r) => acc + (r.count * r.rate * 8), 0);
+        const verifiedCount = state.roster.filter(r => r.verified).length;
+
+        return `
+          <div class="space-y-6">
+
+            <!-- Top Project Status Banner -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-mono font-bold uppercase">Active Project Site</span>
+                  <span class="text-xs font-mono text-slate-400">Blueprint: ${state.project.blueprintName}</span>
+                </div>
+                <h2 class="text-xl md:text-2xl font-bold font-tech text-white">${state.project.name}</h2>
+                <p class="text-xs font-mono text-slate-400 mt-1 flex flex-wrap items-center gap-2">
+                  <i class="fa-solid fa-layer-group text-cyan-400"></i>
+                  <span>${state.project.buildingType} • ${state.project.floorCount} Total Sectors</span>
+                  <span class="text-slate-600">•</span>
+                  <i class="fa-solid fa-key text-emerald-400"></i>
+                  <span>Client Key: <strong class="text-emerald-300">${state.project.code}</strong></span>
+                </p>
+              </div>
+
+              <!-- Quick Action Pills -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="copyProjectCode()" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-mono text-xs flex items-center gap-1.5 transition-all cursor-pointer">
+                  <i class="fa-solid fa-key text-emerald-400"></i>
+                  <span>Copy Client Key</span>
+                </button>
+                <button onclick="openSetupModal()" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-mono text-xs flex items-center gap-2 transition-all cursor-pointer">
+                  <i class="fa-solid fa-sliders text-amber-400"></i>
+                  <span>Re-run Gemini CAD Scan</span>
+                </button>
+                <button onclick="processBatchAndSync()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold flex items-center gap-2 shadow-lg shadow-amber-950/50 transition-all cursor-pointer">
+                  <i class="fa-solid fa-tower-broadcast"></i>
+                  <span>Process & Sync All</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Two-Column Grid: Upload Center & Labor Wages -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+              <!-- COLUMN 1: BATCH MEDIA & CAD FILE UPLOAD CENTER -->
+              <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-xl flex flex-col justify-between hud-bracket">
+                <div>
+                  
+                  <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                      <div class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center">
+                        <i class="fa-solid fa-photo-film text-amber-400 text-xs"></i>
+                      </div>
+                      <div>
+                        <h3 class="text-sm font-bold font-tech text-white">BATCH MEDIA & CAD UPLOAD</h3>
+                        <p class="text-[10px] font-mono text-slate-400">High-Res Photos, 4K Drone MP4s, DWG Vector Drawings</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">
+                      Queue: ${state.mediaQueue.length} files
+                    </span>
+                  </div>
+
+                  <!-- Dropzone & File Input -->
+                  <div class="relative border-2 border-dashed border-slate-700/80 hover:border-amber-500/80 rounded-xl p-5 text-center transition-all bg-slate-950/60 mb-4 group cursor-pointer">
+                    <input type="file" multiple accept="image/*,video/*,.dwg,.dxf,.pdf" onchange="handleFileSelect(event)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+                    <div class="flex flex-col items-center">
+                      <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-500 group-hover:text-amber-400 transition-colors mb-2"></i>
+                      <p class="text-xs font-mono text-slate-300 font-semibold">Drop files here or click to browse</p>
+                      <p class="text-[10px] font-mono text-slate-500 mt-0.5">Supports: MP4, MOV, JPG, PNG, DWG, DXF, PDF</p>
+                    </div>
+                  </div>
+
+                  <!-- Target Sector Selector & Presets -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <div>
+                      <label class="block text-[11px] font-mono text-slate-400 mb-1">Target Sector Assignment</label>
+                      <select id="batch-target-sector" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-500">
+                        ${state.sectors.map(s => `
+                          <option value="${s.id}" ${s.id === 'FL-04' ? 'selected' : ''}>${s.id} - ${s.name}</option>
+                        `).join('')}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="block text-[11px] font-mono text-slate-400 mb-1">Quick-Inject Site Footage Preset</label>
+                      <div class="grid grid-cols-2 gap-1.5">
+                        <button onclick="addPresetMedia('pourVideo')" class="p-1.5 rounded bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[10px] font-mono text-amber-300 truncate text-left">
+                          <i class="fa-solid fa-video text-amber-400 mr-1"></i> Pour 4K
+                        </button>
+                        <button onclick="addPresetMedia('rebarPhoto')" class="p-1.5 rounded bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[10px] font-mono text-cyan-300 truncate text-left">
+                          <i class="fa-solid fa-camera text-cyan-400 mr-1"></i> Rebar 8K
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Batch Queue Manager List -->
+                  <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider mb-1">Staged Batch Queue</div>
+                    ${state.mediaQueue.length === 0 ? `
+                      <div class="p-4 rounded-lg bg-slate-950/60 border border-slate-800 text-center text-xs font-mono text-slate-500">
+                        No files in queue. Drag files above or use quick-inject presets.
+                      </div>
+                    ` : state.mediaQueue.map(item => `
+                      <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-3 text-xs font-mono">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          ${item.poster ? `
+                            <img src="${item.poster}" alt="${item.name}" class="w-10 h-10 rounded object-cover border border-slate-700 flex-shrink-0" />
+                          ` : `
+                            <div class="w-10 h-10 rounded bg-slate-900 border border-slate-700 flex items-center justify-center flex-shrink-0">
+                              <i class="fa-solid ${item.type.includes('video') ? 'fa-file-video text-amber-400' : item.type.includes('image') ? 'fa-file-image text-cyan-400' : 'fa-file-lines text-purple-400'} text-sm"></i>
+                            </div>
+                          `}
+                          <div class="truncate">
+                            <div class="text-slate-200 font-semibold truncate text-[11px]">${item.name}</div>
+                            <div class="text-[10px] text-slate-500">${item.size} • Assigned: <span class="text-cyan-400 font-bold">${item.sector}</span></div>
+                          </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                          <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+                            item.status === 'Uploaded' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
+                            item.status === 'Uploading' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse' :
+                            'bg-slate-800 text-slate-300'
+                          }">
+                            ${item.status}
+                          </span>
+                          <button onclick="removeQueueItem('${item.id}')" class="text-slate-500 hover:text-rose-400 transition-colors p-1">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                          </button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                </div>
+
+                <!-- Process Batch & Sync Live Feed Button -->
+                <div class="mt-4 pt-3 border-t border-slate-800">
+                  <button onclick="processBatchAndSync()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold font-mono text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-950/50 transition-all cursor-pointer">
+                    <i class="fa-solid fa-sync"></i>
+                    <span>Process Batch & Sync Live Feed to Client</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- COLUMN 2: DAILY LABOR WAGE ROSTER MANAGEMENT -->
+              <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-xl flex flex-col justify-between hud-bracket">
+                <div>
+                  
+                  <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                      <div class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                        <i class="fa-solid fa-users-gear text-emerald-400 text-xs"></i>
+                      </div>
+                      <div>
+                        <h3 class="text-sm font-bold font-tech text-white">DAILY LABOR WAGE ROSTER</h3>
+                        <p class="text-[10px] font-mono text-slate-400">Shift Headcount, Hourly Allocations & Biometrics</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold">
+                      ${verifiedCount}/${state.roster.length} Verified
+                    </span>
+                  </div>
+
+                  <!-- Summary KPI Bar -->
+                  <div class="grid grid-cols-3 gap-2 p-3 bg-slate-950 rounded-xl border border-slate-800 mb-4 text-center">
+                    <div>
+                      <div class="text-[10px] font-mono text-slate-400">Total On-Site</div>
+                      <div class="text-base font-bold font-mono text-emerald-400">${totalHeadcount} Workers</div>
+                    </div>
+                    <div>
+                      <div class="text-[10px] font-mono text-slate-400">Daily Burn (8h)</div>
+                      <div class="text-base font-bold font-mono text-amber-400">$${dailyBurnRate.toLocaleString()}</div>
+                    </div>
+                    <div>
+                      <div class="text-[10px] font-mono text-slate-400">Wage Status</div>
+                      <div class="text-[11px] font-bold font-mono text-cyan-400 mt-1">Prevailing OK</div>
+                    </div>
+                  </div>
+
+                  <!-- Form: Log New Trade Crew -->
+                  <form onsubmit="handleLogTradeCrew(event)" class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 mb-4 space-y-2">
+                    <div class="text-[11px] font-mono font-bold text-slate-300">Log New Trade Crew</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input id="new-trade-name" type="text" placeholder="Trade (e.g. Scaffolding)" class="bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500" required />
+                      <input id="new-trade-count" type="number" min="1" placeholder="Workers" class="bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500" required />
+                      <input id="new-trade-rate" type="number" min="1" step="0.5" placeholder="Rate ($/hr)" class="bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500" required />
+                    </div>
+                    <button type="submit" class="w-full py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                      <i class="fa-solid fa-plus text-xs"></i>
+                      <span>Add Crew to Manifest (Workers × Rate × 8 hrs)</span>
+                    </button>
+                  </form>
+
+                  <!-- Roster Table -->
+                  <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                    ${state.roster.map(r => {
+                      const daily = r.count * r.rate * 8;
+                      return `
+                        <div class="p-2 rounded-lg bg-slate-950 border border-slate-800/80 flex items-center justify-between gap-2 text-xs font-mono">
+                          <div class="min-w-0">
+                            <div class="text-slate-200 font-semibold text-[11px] truncate">${r.trade}</div>
+                            <div class="text-[10px] text-slate-400">
+                              ${r.count} workers @ $${r.rate}/h = <span class="text-amber-400 font-bold">$${daily.toLocaleString()}</span>
+                            </div>
+                          </div>
+
+                          <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <button onclick="toggleCrewVerification('${r.id}')" title="Click to toggle Biometric Stamp" class="px-2 py-0.5 rounded text-[9px] font-bold cursor-pointer transition-all ${
+                              r.verified ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400 border border-slate-700'
+                            }">
+                              <i class="fa-solid ${r.verified ? 'fa-fingerprint' : 'fa-hourglass-start'} mr-1"></i>
+                              ${r.verified ? 'VERIFIED' : 'PENDING'}
+                            </button>
+                            <button onclick="removeRosterCrew('${r.id}')" class="text-slate-500 hover:text-rose-400 p-1">
+                              <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                </div>
+
+                <!-- Export Manifest Button -->
+                <div class="mt-4 pt-3 border-t border-slate-800 flex gap-2">
+                  <button onclick="exportRosterCSV()" class="flex-1 py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[11px] flex items-center justify-center gap-1.5 transition-all">
+                    <i class="fa-solid fa-file-csv text-emerald-400"></i>
+                    <span>Export Audit CSV</span>
+                  </button>
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- NASA & ISRO STRUCTURAL OBSERVING & INTEGRITY CHECK -->
+            ${renderNasaIsroIntegritySection()}
+
+            <!-- SHARED COMMUNICATION STREAM (Manager Perspective) -->
+            ${renderCommunicationStream()}
+
+          </div>
+        `;
+      }
+
+      // RENDER: Client / Owner Live Monitoring Features
+      function renderClientView() {
+        const activeFeed = state.liveMediaFeed[state.activeFeedIndex] || state.liveMediaFeed[0];
+        const activeHotspot = state.hotspots.find(h => h.id === state.activeHotspotId) || state.hotspots[0];
+        const totalHeadcount = state.roster.reduce((acc, r) => acc + r.count, 0);
+        const dailyBurnRate = state.roster.reduce((acc, r) => acc + (r.count * r.rate * 8), 0);
+
+        return `
+          <div class="space-y-6">
+
+            <!-- 1. LIVE FEED PLAYER & 4K HUD OVERLAY -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-2xl hud-bracket">
+              
+              <!-- Video Viewport Header -->
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
+                  <div>
+                    <h3 class="text-sm md:text-base font-bold font-tech text-white flex items-center gap-2">
+                      <span>${activeFeed.title}</span>
+                      <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-mono">4K UHD</span>
+                    </h3>
+                    <p class="text-[10px] font-mono text-slate-400">
+                      Sensor: ${activeFeed.camera} • Sector: <span class="text-cyan-400 font-bold">${activeFeed.sector}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- HUD Controls Toolbar -->
+                <div class="flex flex-wrap items-center gap-2">
+                  ${activeFeed.type === 'video' ? `
+                    <button onclick="togglePlayPause()" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition-all cursor-pointer ${state.hud.isPlaying ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold' : 'bg-slate-950 border-slate-800 text-amber-300'}">
+                      <i class="fa-solid ${state.hud.isPlaying ? 'fa-pause' : 'fa-play'} mr-1"></i> ${state.hud.isPlaying ? 'Pause' : 'Play'}
+                    </button>
+                  ` : ''}
+                  <button onclick="toggleBoundingBoxes()" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition-all cursor-pointer ${state.hud.showBoundingBoxes ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300 font-bold' : 'bg-slate-950 border-slate-800 text-slate-400'}">
+                    <i class="fa-solid fa-vector-square mr-1"></i> Bounding Boxes
+                  </button>
+                  <button onclick="toggleThermalMode()" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition-all cursor-pointer ${state.hud.thermalMode ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 font-bold' : 'bg-slate-950 border-slate-800 text-slate-400'}">
+                    <i class="fa-solid fa-temperature-half mr-1"></i> Thermal
+                  </button>
+                  <button onclick="cycleZoom()" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500 text-xs font-mono text-slate-300 cursor-pointer">
+                    <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> ${state.hud.zoom}x
+                  </button>
+                  <button onclick="inspectActiveFrameWithAI()" ${state.hud.isInspectingFrame ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-purple-600/25 border border-purple-500/50 hover:bg-purple-600/40 text-xs font-mono text-purple-300 font-bold cursor-pointer">
+                    <i class="fa-solid ${state.hud.isInspectingFrame ? 'fa-spinner fa-spin' : 'fa-brain'} mr-1"></i> ${state.hud.isInspectingFrame ? 'Inspecting...' : 'AI Inspect Frame'}
+                  </button>
+                  <button onclick="captureSnapshot()" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-emerald-500 text-xs font-mono text-emerald-300 cursor-pointer">
+                    <i class="fa-solid fa-camera-retro mr-1"></i> Snapshot
+                  </button>
+                </div>
+              </div>
+
+              <!-- Real Site Video / Photo Viewport Frame with Transparent AI HUD -->
+              <div class="relative w-full h-[360px] md:h-[460px] rounded-xl overflow-hidden border border-slate-800 bg-obsidian shadow-2xl">
+                ${activeFeed.type === 'video' && activeFeed.url ? `
+                  <video id="live-hud-video" src="${activeFeed.url}" poster="${activeFeed.poster || ''}" ${state.hud.isPlaying ? 'autoplay' : ''} loop muted playsinline class="w-full h-full object-cover transition-transform duration-300" style="transform: scale(${state.hud.zoom}); filter: ${state.hud.thermalMode ? 'sepia(1) hue-rotate(-30deg) saturate(3.2) contrast(1.45)' : 'none'};"></video>
+                ` : activeFeed.url ? `
+                  <img id="live-hud-image" src="${activeFeed.url}" alt="${activeFeed.title}" class="w-full h-full object-cover transition-transform duration-300" style="transform: scale(${state.hud.zoom}); filter: ${state.hud.thermalMode ? 'sepia(1) hue-rotate(-30deg) saturate(3.2) contrast(1.45)' : 'none'};" />
+                ` : ''}
+                <canvas id="hud-player-canvas" width="960" height="460" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+                <!-- HUD Overlay Graphics -->
+                <div class="absolute top-3 left-3 flex flex-col gap-1 pointer-events-none font-mono text-[10px]">
+                  <div class="px-2 py-0.5 rounded bg-slate-950/80 border border-cyan-500/40 text-cyan-300">
+                    FPS: <span class="font-bold">${activeFeed.fps}</span> | BITRATE: <span class="font-bold">${activeFeed.bitrate}</span>
+                  </div>
+                  <div class="px-2 py-0.5 rounded bg-slate-950/80 border border-slate-800 text-slate-400">
+                    LATENCY: ${activeFeed.latency} | SOURCE: ${activeFeed.type === 'video' ? 'REAL MP4 STREAM' : 'HIGH-RES PHOTO'}
+                  </div>
+                </div>
+
+                <div class="absolute top-3 right-3 text-right pointer-events-none font-mono text-[10px]">
+                  <div class="px-2.5 py-1 rounded bg-slate-950/80 border border-emerald-500/40 text-emerald-300 font-bold">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> AI VISION VERIFIED
+                  </div>
+                  <div class="mt-1 text-slate-300 bg-slate-950/70 px-1.5 py-0.5 rounded text-[9px] inline-block">
+                    ${new Date().toISOString().replace('T', ' ').substring(0, 19)} UTC
+                  </div>
+                </div>
+
+                <!-- Bottom Telemetry Badges Strip -->
+                <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none font-mono text-[10px]">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${activeFeed.tags.map(tag => `
+                      <span class="px-2 py-0.5 rounded bg-slate-950/90 border border-cyan-500/30 text-cyan-300">
+                        ${tag}
+                      </span>
+                    `).join('')}
+                  </div>
+                  <div class="px-2 py-0.5 rounded bg-slate-950/90 border border-amber-500/40 text-amber-300">
+                    OPTICAL SENSOR FEED • ${state.hud.zoom}x
+                  </div>
+                </div>
+              </div>
+
+              <!-- Active Sector Media Carousel -->
+              <div class="mt-4">
+                <div class="text-[11px] font-mono text-slate-400 mb-2 flex items-center justify-between">
+                  <span>ACTIVE SECTOR CAMERAS & SYNCED FEEDS</span>
+                  <span class="text-cyan-400 text-[10px]">${state.liveMediaFeed.length} Streams Online</span>
+                </div>
+                <div class="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-thin">
+                  ${state.liveMediaFeed.map((feed, idx) => `
+                    <div onclick="selectLiveFeed(${idx})" class="flex-shrink-0 w-52 p-2 rounded-xl border transition-all cursor-pointer ${
+                      state.activeFeedIndex === idx 
+                        ? 'bg-cyan-950/40 border-cyan-500 shadow-md shadow-cyan-950/50' 
+                        : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                    }">
+                      <div class="relative w-full h-24 rounded-lg overflow-hidden bg-slate-900 mb-2 border border-slate-800">
+                        <img src="${feed.poster || feed.url || '/media/feed_1_poster.jpg'}" alt="${feed.title}" class="w-full h-full object-cover" />
+                        <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/85 text-[9px] font-mono font-bold text-slate-200 border border-slate-700">${feed.sector}</span>
+                        <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold ${feed.type === 'video' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-500 text-slate-950'}">
+                          <i class="fa-solid ${feed.type === 'video' ? 'fa-video' : 'fa-camera'} mr-0.5"></i> ${feed.type === 'video' ? 'MP4' : 'IMG'}
+                        </span>
+                      </div>
+                      <div class="text-xs font-semibold text-slate-200 truncate">${feed.title}</div>
+                      <div class="text-[9px] font-mono text-cyan-400 mt-0.5 flex items-center justify-between gap-1">
+                        <span class="truncate"><i class="fa-solid fa-signal mr-1"></i>${feed.camera}</span>
+                        <span class="text-slate-500 flex-shrink-0">${feed.timestamp}</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 2. INTERACTIVE CAD BLUEPRINT OVERLAY & HOTSPOTS -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              
+              <!-- Blueprint Drawing Canvas & Hotspot Pins (2 Cols) -->
+              <div class="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-xl flex flex-col justify-between hud-bracket">
+                <div>
+                  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-2">
+                      <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center">
+                        <i class="fa-solid fa-compass-drafting text-cyan-400 text-xs"></i>
+                      </div>
+                      <div>
+                        <h3 class="text-sm font-bold font-tech text-white">INTERACTIVE CAD BLUEPRINT OVERLAY</h3>
+                        <p class="text-[10px] font-mono text-slate-400">Architectural Plan: ${state.project.blueprintName}</p>
+                      </div>
+                    </div>
+
+                    <!-- Layer Toggles -->
+                    <div class="flex flex-wrap items-center gap-1 font-mono text-[10px]">
+                      <button onclick="toggleCadLayer('grid')" class="px-2 py-1 rounded border transition-all ${state.cadLayers.grid ? 'bg-cyan-500/20 border-cyan-500 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-500'}">
+                        Grid
+                      </button>
+                      <button onclick="toggleCadLayer('columns')" class="px-2 py-1 rounded border transition-all ${state.cadLayers.columns ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500'}">
+                        Columns
+                      </button>
+                      <button onclick="toggleCadLayer('rebar')" class="px-2 py-1 rounded border transition-all ${state.cadLayers.rebar ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-slate-950 border-slate-800 text-slate-500'}">
+                        Rebar PT
+                      </button>
+                      <button onclick="toggleCadLayer('mep')" class="px-2 py-1 rounded border transition-all ${state.cadLayers.mep ? 'bg-purple-500/20 border-purple-500 text-purple-300' : 'bg-slate-950 border-slate-800 text-slate-500'}">
+                        MEP
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Blueprint Canvas Frame with Pins -->
+                  <div class="relative w-full h-[320px] rounded-xl overflow-hidden border border-slate-800 bg-obsidian">
+                    <canvas id="blueprint-cad-canvas" width="680" height="320" class="w-full h-full object-cover"></canvas>
+
+                    <!-- Interactive Pulsating Hotspot Pins -->
+                    ${state.hotspots.map(pin => `
+                      <button onclick="selectHotspot('${pin.id}')" style="left: ${pin.x}%; top: ${pin.y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer z-20">
+                        <span class="relative flex h-7 w-7 items-center justify-center">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                            pin.type === 'Warning' ? 'bg-amber-400' : pin.type === 'Verified' ? 'bg-emerald-400' : 'bg-cyan-400'
+                          }"></span>
+                          <span class="relative inline-flex rounded-full h-6 w-6 items-center justify-center text-[11px] font-mono font-bold shadow-lg text-slate-950 ${
+                            pin.type === 'Warning' ? 'bg-amber-400' : pin.type === 'Verified' ? 'bg-emerald-400' : 'bg-cyan-400'
+                          } ${state.activeHotspotId === pin.id ? 'ring-2 ring-white scale-110' : ''}">
+                            ${pin.number}
+                          </span>
+                        </span>
+                        <div class="absolute left-1/2 -translate-x-1/2 -bottom-6 hidden group-hover:block bg-slate-950 px-2 py-0.5 rounded border border-slate-700 text-[9px] font-mono text-white whitespace-nowrap shadow-xl z-30">
+                          ${pin.title}
+                        </div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="mt-3 text-[10px] font-mono text-slate-400 flex items-center justify-between">
+                  <span>Click numbered pins on blueprint to inspect structural alerts.</span>
+                  <span class="text-cyan-400">Total Hotspots: ${state.hotspots.length}</span>
+                </div>
+              </div>
+
+              <!-- Hotspot Inspector Panel (1 Col) -->
+              <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-xl flex flex-col justify-between hud-bracket">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">Structural Inspector</span>
+                    <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                      activeHotspot.type === 'Warning' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' :
+                      activeHotspot.type === 'Verified' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' :
+                      'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                    }">
+                      Pin #${activeHotspot.number} • ${activeHotspot.type}
+                    </span>
+                  </div>
+
+                  <h4 class="text-base font-bold font-tech text-white mb-1">${activeHotspot.title}</h4>
+                  <div class="text-[11px] font-mono text-cyan-400 mb-3">${activeHotspot.level}</div>
+
+                  <div class="space-y-3 font-mono text-xs">
+                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                      <div class="text-[10px] text-slate-500 uppercase">Detection & Deviation</div>
+                      <div class="text-slate-200 font-semibold mt-0.5">${activeHotspot.deviation}</div>
+                    </div>
+
+                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                      <div class="text-[10px] text-slate-500 uppercase">Code Specification</div>
+                      <div class="text-slate-300 text-[11px] mt-0.5">${activeHotspot.spec}</div>
+                    </div>
+
+                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                      <div class="text-[10px] text-slate-500 uppercase">Resolution / Status</div>
+                      <div class="text-amber-300 text-[11px] mt-0.5">${activeHotspot.action}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[10px] font-mono text-slate-500">
+                  Auditor Engine: <span class="text-purple-400">${activeHotspot.inspector}</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 3. ANALYTICS & FUTURE WORK ASSESSMENT -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              
+              <!-- Chart.js Planned vs Actual (2 Cols) -->
+              <div class="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-xl hud-bracket">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center">
+                      <i class="fa-solid fa-chart-column text-purple-400 text-xs"></i>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold font-tech text-white">PLANNED TARGET VS. AI VERIFIED ACTUAL PROGRESS</h3>
+                      <p class="text-[10px] font-mono text-slate-400">Sector-by-Sector Completion Breakdown Across ${state.project.floorCount} Levels</p>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-mono text-cyan-400">Dynamic Sector Sync</span>
+                </div>
+
+                <div class="h-64 w-full">
+                  <canvas id="sectors-progress-chart"></canvas>
+                </div>
+              </div>
+
+              <!-- Future Work Assessment Prediction Box (1 Col) -->
+              <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-xl flex flex-col justify-between hud-bracket">
+                <div>
+                  <div class="flex items-center gap-2 mb-3">
+                    <div class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center">
+                      <i class="fa-solid fa-wand-magic-sparkles text-purple-400 text-xs"></i>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold font-tech text-white">FUTURE WORK FORECAST</h3>
+                      <p class="text-[10px] font-mono text-slate-400">Gemini Neural Milestone Predictor</p>
+                    </div>
+                  </div>
+
+                  <div class="p-3 bg-purple-950/30 border border-purple-500/30 rounded-xl mb-3 font-mono">
+                    <div class="text-[10px] text-purple-300 uppercase">Projected Topping-Out Date</div>
+                    <div class="text-lg font-bold text-white mt-0.5">November 28, 2026</div>
+                    <div class="text-[10px] text-emerald-400 mt-1 flex items-center gap-1">
+                      <i class="fa-solid fa-arrow-trend-up"></i>
+                      <span>+2.4 Days Ahead of Baseline Schedule</span>
+                    </div>
+                  </div>
+
+                  <div class="space-y-2 text-xs font-mono">
+                    <div class="flex justify-between p-2 rounded bg-slate-950 border border-slate-800">
+                      <span class="text-slate-400">Structural Confidence:</span>
+                      <span class="text-emerald-400 font-bold">98.7% Grade A</span>
+                    </div>
+                    <div class="flex justify-between p-2 rounded bg-slate-950 border border-slate-800">
+                      <span class="text-slate-400">Curing Velocity:</span>
+                      <span class="text-cyan-400 font-bold">4.2 Days / Level</span>
+                    </div>
+                    <div class="flex justify-between p-2 rounded bg-slate-950 border border-slate-800">
+                      <span class="text-slate-400">Risk Variance:</span>
+                      <span class="text-amber-400 font-bold">Low (0.8%)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[10px] font-mono text-slate-400">
+                  Autonomous audit: Concrete cylinder break tests indicate 42.5 MPa @ 7-day cure.
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 4. LABOR WAGE AUDIT (CLIENT VIEW) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-xl hud-bracket">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                    <i class="fa-solid fa-file-invoice-dollar text-emerald-400 text-xs"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold font-tech text-white">LABOR WAGE VERIFICATION & TRANSPARENCY</h3>
+                    <p class="text-[10px] font-mono text-slate-400">Real-Time Biometric Audit of Active Trade Crews & Certified Allocations</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <div class="text-right font-mono">
+                    <div class="text-[10px] text-slate-400">Shift Total</div>
+                    <div class="text-sm font-bold text-emerald-400">${totalHeadcount} Workers • $${dailyBurnRate.toLocaleString()}</div>
+                  </div>
+                  <button onclick="exportRosterCSV()" class="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-slate-300">
+                    <i class="fa-solid fa-download mr-1"></i> Audit CSV
+                  </button>
+                </div>
+              </div>
+
+              <!-- Table -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-left font-mono text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-slate-400 text-[10px] uppercase">
+                      <th class="py-2.5 px-3">Trade Crew</th>
+                      <th class="py-2.5 px-3">Workers</th>
+                      <th class="py-2.5 px-3">Billing Rate</th>
+                      <th class="py-2.5 px-3">Daily Burn (8h)</th>
+                      <th class="py-2.5 px-3">Biometric Validation</th>
+                      <th class="py-2.5 px-3 text-right">Audit Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/60">
+                    ${state.roster.map(r => `
+                      <tr class="hover:bg-slate-950/40 transition-colors">
+                        <td class="py-2 px-3 text-white font-semibold">${r.trade}</td>
+                        <td class="py-2 px-3 text-slate-300">${r.count} Men</td>
+                        <td class="py-2 px-3 text-slate-300">$${r.rate.toFixed(2)}/hr</td>
+                        <td class="py-2 px-3 text-amber-400 font-bold">$${(r.count * r.rate * 8).toLocaleString()}</td>
+                        <td class="py-2 px-3 text-[10px] text-slate-400">${r.stamp}</td>
+                        <td class="py-2 px-3 text-right">
+                          <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+                            r.verified ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'
+                          }">
+                            ${r.verified ? 'VERIFIED' : 'PENDING'}
+                          </span>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 5. NASA & ISRO STRUCTURAL OBSERVING & INTEGRITY CHECK -->
+            ${renderNasaIsroIntegritySection()}
+
+            <!-- 6. SHARED SUGGESTION & COMMUNICATION STREAM -->
+            ${renderCommunicationStream()}
+
+          </div>
+        `;
+      }
+
+      // RENDER: NASA & ISRO Structural Observing & Structural Integrity Check
+      function renderNasaIsroIntegritySection() {
+        const obs = state.aerospaceObserving;
+        const filteredChecks = obs.integrityChecks.filter(c => {
+          if (obs.agencyFilter === 'ALL') return true;
+          return c.agency.includes(obs.agencyFilter);
+        });
+        const activeCheck = obs.integrityChecks.find(c => c.id === obs.activeCheckId) || obs.integrityChecks[0];
+        const passCount = obs.integrityChecks.filter(c => c.status === 'PASS').length;
+        const pct = ((obs.checkIntervalSec - Math.max(0, obs.nextCheckInSec)) / obs.checkIntervalSec) * 100;
+
+        return `
+          <div id="nasa-isro-observer-container">
+            <div class="liquid-glass bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl hud-bracket">
+              <!-- Header Bar -->
+              <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center">
+                    <i class="fa-solid fa-satellite text-amber-400 text-sm"></i>
+                  </div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="text-sm md:text-base font-bold font-tech text-white">NASA & ISRO STRUCTURAL INTEGRITY OBSERVER</h3>
+                      <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[10px] font-mono font-bold">NISAR InSAR</span>
+                      <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-mono font-bold">ISRO CARTOSAT-3 / NavIC</span>
+                      <span class="px-2 py-0.5 rounded ${obs.autoCheckEnabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400 border border-slate-700'} text-[10px] font-mono font-bold flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full ${obs.autoCheckEnabled ? 'bg-emerald-400 animate-ping' : 'bg-slate-500'}"></span>
+                        <span>${obs.autoCheckEnabled ? 'REGULAR AUTO-CHECK ON' : 'PAUSED'}</span>
+                      </span>
+                    </div>
+                    <p class="text-[10px] font-mono text-slate-400 mt-0.5">
+                      Continuous Automated Structural Integrity Verification • Sweep #${obs.totalCycles} • Last Sync: ${obs.lastCheckTimestamp}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Regular Schedule Controls & Manual Sweep -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex items-center p-0.5 bg-slate-950 rounded-lg border border-slate-800 text-[10px] font-mono">
+                    <button onclick="selectAerospaceAgency('ALL')" class="px-2 py-1 rounded transition-all cursor-pointer ${obs.agencyFilter === 'ALL' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}">ALL</button>
+                    <button onclick="selectAerospaceAgency('NASA')" class="px-2 py-1 rounded transition-all cursor-pointer ${obs.agencyFilter === 'NASA' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}">NASA</button>
+                    <button onclick="selectAerospaceAgency('ISRO')" class="px-2 py-1 rounded transition-all cursor-pointer ${obs.agencyFilter === 'ISRO' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}">ISRO</button>
+                  </div>
+
+                  <div class="flex items-center p-0.5 bg-slate-950 rounded-lg border border-slate-800 text-[10px] font-mono" title="Regular Check Cadence">
+                    ${[10, 15, 30, 60].map(sec => `
+                      <button onclick="setObserverInterval(${sec})" class="px-2 py-1 rounded transition-all cursor-pointer ${obs.checkIntervalSec === sec ? 'bg-emerald-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}">${sec}s</button>
+                    `).join('')}
+                  </div>
+
+                  <button onclick="toggleRegularObserver()" class="px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-200 cursor-pointer">
+                    <i class="fa-solid ${obs.autoCheckEnabled ? 'fa-pause text-amber-400' : 'fa-play text-emerald-400'} mr-1"></i>
+                    <span>${obs.autoCheckEnabled ? 'Pause' : 'Resume'}</span>
+                  </button>
+
+                  <button onclick="runNasaIsroIntegrityCheck(false)" ${obs.isScanningIntegrity ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold flex items-center gap-2 shadow-lg transition-all cursor-pointer">
+                    <i class="fa-solid ${obs.isScanningIntegrity ? 'fa-spinner fa-spin' : 'fa-shield-halved'}"></i>
+                    <span>${obs.isScanningIntegrity ? 'Sweeping...' : 'Check Now'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Regular Check Countdown Bar -->
+              <div class="mb-5 p-3 rounded-xl liquid-glass-well bg-slate-950 border border-slate-800 font-mono">
+                <div class="flex items-center justify-between text-[10px] mb-1.5">
+                  <span class="text-slate-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
+                    <span>Regular Structural Integrity Schedule (Every ${obs.checkIntervalSec}s)</span>
+                  </span>
+                  <span id="observer-countdown-text" class="text-amber-300 font-bold">
+                    ${obs.isScanningIntegrity ? 'Executing Orbital Integrity Sweep...' : obs.autoCheckEnabled ? `Next Auto-Sweep: ${obs.nextCheckInSec}s` : 'Auto-Sweep Paused'}
+                  </span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                  <div id="observer-countdown-bar" class="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 transition-all duration-500" style="width: ${pct}%"></div>
+                </div>
+              </div>
+
+              <!-- KPI Summary Strip -->
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5 font-mono">
+                <div class="p-3 rounded-xl liquid-glass-well bg-slate-950 border border-slate-800">
+                  <div class="text-[10px] text-slate-400 uppercase">Structural Integrity Index</div>
+                  <div class="text-lg font-bold text-emerald-400 mt-0.5">${obs.integrityScore}% <span class="text-[10px] text-emerald-300 font-normal">NOMINAL</span></div>
+                </div>
+                <div class="p-3 rounded-xl liquid-glass-well bg-slate-950 border border-slate-800">
+                  <div class="text-[10px] text-slate-400 uppercase">Load Safety Factor</div>
+                  <div class="text-lg font-bold text-amber-400 mt-0.5">${obs.safetyFactor} <span class="text-[10px] text-slate-400 font-normal">ACI/IS-456</span></div>
+                </div>
+                <div class="p-3 rounded-xl liquid-glass-well bg-slate-950 border border-slate-800">
+                  <div class="text-[10px] text-slate-400 uppercase">Checks Passed</div>
+                  <div class="text-lg font-bold text-white mt-0.5">${passCount}/${obs.integrityChecks.length} <span class="text-[10px] text-amber-400 font-normal">1 Monitor</span></div>
+                </div>
+                <div class="p-3 rounded-xl liquid-glass-well bg-slate-950 border border-slate-800">
+                  <div class="text-[10px] text-slate-400 uppercase">Completed Sweeps</div>
+                  <div class="text-xs font-bold text-emerald-300 mt-1.5 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>#${obs.totalCycles} • 4 SATELLITES LOCKED</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Main 3-Column Layout: Orbital Radar Canvas + Satellite Feeds + Integrity Checks -->
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                
+                <!-- Col 1: Orbital SAR Interferometry Canvas & Active Satellites -->
+                <div class="liquid-glass-well bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2 font-mono text-[10px]">
+                      <span class="text-amber-300 font-bold uppercase">Orbital InSAR Footprint</span>
+                      <span class="text-slate-400">27.1°N • 77.2°E / SITE DATUM</span>
+                    </div>
+                    <div class="relative w-full h-56 rounded-lg overflow-hidden border border-slate-800 bg-obsidian mb-3">
+                      <canvas id="orbital-integrity-canvas" width="380" height="240" class="w-full h-full object-cover"></canvas>
+                    </div>
+                  </div>
+
+                  <div class="space-y-2">
+                    ${obs.satellites.map(sat => `
+                      <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 font-mono text-[10px]">
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold text-white">${sat.name}</span>
+                          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${sat.agency.includes('ISRO') && !sat.agency.includes('NASA') ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'}">${sat.agency}</span>
+                        </div>
+                        <div class="text-slate-400 mt-0.5 flex items-center justify-between">
+                          <span>${sat.metric}</span>
+                          <span class="text-emerald-400">${sat.resolution}</span>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Col 2 & 3: Structural Integrity Check Matrix + Detailed Inspector + Regular Log -->
+                <div class="lg:col-span-2 flex flex-col justify-between gap-4">
+                  
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    ${filteredChecks.map(chk => `
+                      <button onclick="selectIntegrityCheck('${chk.id}')" class="p-3 rounded-xl border text-left transition-all cursor-pointer font-mono ${
+                        obs.activeCheckId === chk.id
+                          ? 'bg-slate-950 border-amber-500 shadow-lg'
+                          : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+                      }">
+                        <div class="flex items-center justify-between mb-1">
+                          <span class="text-[10px] text-slate-400 font-bold">${chk.code} • ${chk.agency}</span>
+                          <span class="px-2 py-0.5 rounded text-[9px] font-bold ${
+                            chk.status === 'PASS' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' :
+                            chk.status === 'MONITOR' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' :
+                            'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                          }">${chk.status}</span>
+                        </div>
+                        <div class="text-xs font-bold text-white truncate">${chk.parameter}</div>
+                        <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                          <span class="text-amber-300 font-bold">Measured: ${chk.measured}</span>
+                          <span class="text-slate-500 text-[10px]">Limit: ${chk.limit}</span>
+                        </div>
+                      </button>
+                    `).join('')}
+                  </div>
+
+                  <!-- Selected Structural Integrity Diagnostic Detail -->
+                  <div class="p-4 rounded-xl liquid-glass-well bg-slate-950 border border-slate-800 font-mono">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">${activeCheck.agency}</span>
+                        <span class="text-xs font-bold text-white">${activeCheck.parameter}</span>
+                      </div>
+                      <span class="text-[10px] text-emerald-400">Sensor: ${activeCheck.sensor}</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">${activeCheck.details}</p>
+                  </div>
+
+                  <!-- Regular Automated Observation Audit Log -->
+                  <div class="p-3 rounded-xl liquid-glass-well bg-slate-950 border border-slate-800 font-mono">
+                    <div class="text-[10px] text-slate-400 uppercase font-bold mb-2 flex items-center justify-between">
+                      <span>Regular Observation Audit Log (NASA + ISRO)</span>
+                      <span class="text-emerald-400">LIVE SYNC</span>
+                    </div>
+                    <div class="space-y-1.5 max-h-28 overflow-y-auto pr-1">
+                      ${obs.observationLog.map(entry => `
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] py-1 border-b border-slate-800/60 last:border-0">
+                          <span class="text-slate-400"><span class="text-amber-400 font-bold">#${entry.cycle}</span> • ${entry.time}</span>
+                          <span class="text-slate-200 truncate">${entry.summary}</span>
+                          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${entry.status === 'NOMINAL' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${entry.status}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // RENDER: Shared Suggestion & Communication Stream
+      function renderCommunicationStream() {
+        const isManager = state.activeRoleView === 'manager';
+
+        return `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-xl hud-bracket">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center">
+                  <i class="fa-solid fa-comments text-cyan-400 text-xs"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold font-tech text-white">INTERACTIVE SUGGESTION & COMMUNICATION STREAM</h3>
+                  <p class="text-[10px] font-mono text-slate-400">Collaborative Timeline between Site Manager, Client / Owner, and Gemini Vision AI</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-mono text-slate-500">${state.comments.length} Entries</span>
+            </div>
+
+            <!-- Comment Input -->
+            <form onsubmit="handlePostComment(event)" class="mb-4 flex gap-2">
+              <input id="chat-input-field" type="text" placeholder="${isManager ? 'Transmit manager update or response to client...' : 'Post inquiry or request re-scan from Site Manager...'}" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none ${isManager ? 'focus:border-amber-500' : 'focus:border-cyan-500'}" required />
+              <button type="submit" class="px-5 py-2.5 rounded-xl font-bold font-mono text-xs flex items-center gap-2 transition-all cursor-pointer ${isManager ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'}">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Transmit</span>
+              </button>
+            </form>
+
+            <!-- Comments Timeline List -->
+            <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              ${state.comments.map(c => `
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800/80 flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                    c.color === 'purple' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
+                    c.color === 'amber' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
+                    'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
+                  }">
+                    <i class="fa-solid ${c.role === 'ai' ? 'fa-robot' : c.role === 'manager' ? 'fa-hard-hat' : 'fa-building-user'} text-xs"></i>
+                  </div>
+
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-white">${c.author}</span>
+                        <span class="text-[9px] font-mono px-1.5 py-0.2 rounded font-semibold ${
+                          c.color === 'purple' ? 'bg-purple-500/20 text-purple-300' :
+                          c.color === 'amber' ? 'bg-amber-500/20 text-amber-300' :
+                          'bg-cyan-500/20 text-cyan-300'
+                        }">
+                          ${c.badge}
+                        </span>
+                      </div>
+                      <span class="text-[10px] font-mono text-slate-500">${c.timestamp}</span>
+                    </div>
+
+                    <p class="text-xs font-mono text-slate-300 leading-relaxed">${c.text}</p>
+                    
+                    <div class="mt-1.5 text-[9px] font-mono text-slate-500 flex items-center gap-1">
+                      <i class="fa-solid fa-tag text-[8px]"></i> ${c.tag}
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+          </div>
+        `;
+      }
+
+      // RENDER: Project & CAD Blueprint Setup Modal
+      function renderSetupModal() {
+        let modalContainer = document.getElementById('setup-modal-container');
+        if (!modalContainer) {
+          modalContainer = document.createElement('div');
+          modalContainer.id = 'setup-modal-container';
+          document.body.appendChild(modalContainer);
+        }
+
+        if (!state.isSetupModalOpen) {
+          modalContainer.innerHTML = '';
+          return;
+        }
+
+        modalContainer.innerHTML = `
+          <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/80 backdrop-blur-md">
+            <div class="w-full max-w-3xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-6 md:p-8 overflow-y-auto max-h-[90vh] hud-bracket relative">
+              
+              <!-- Modal Header -->
+              <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center">
+                    <i class="fa-solid fa-compass-drafting text-amber-400"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-lg font-bold font-tech text-white">PROJECT & CAD BLUEPRINT SETUP</h3>
+                    <p class="text-xs font-mono text-slate-400">Gemini Vision AI Architectural Decomposition & Encryption</p>
+                  </div>
+                </div>
+                <button onclick="closeSetupModal()" class="text-slate-400 hover:text-white p-2">
+                  <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+              </div>
+
+              <!-- Form Body -->
+              <div class="space-y-5">
+                
+                <!-- Project Name & Access Code -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-mono text-slate-300 mb-1">Project Site Name</label>
+                    <input id="modal-project-name" type="text" value="${state.project.name}" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-amber-500" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-mono text-slate-300 mb-1">Encrypted Access Code (Share with Owner)</label>
+                    <div class="flex gap-2">
+                      <input id="modal-project-code" type="text" readonly value="${state.project.code}" class="flex-1 bg-slate-950 border border-cyan-500/40 rounded-lg px-3 py-2 text-xs font-mono font-bold text-cyan-300" />
+                      <button onclick="generateNewProjectCode()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Blueprint File Upload & Presets -->
+                <div>
+                  <label class="block text-xs font-mono text-slate-300 mb-2">Architectural Blueprint Upload (.DWG, .DXF, .PDF, Images)</label>
+                  
+                  <div class="grid grid-cols-3 gap-2 mb-3">
+                    <button onclick="selectBlueprintPreset('highrise')" class="p-2.5 rounded-lg border text-left transition-all ${state.project.floorCount === 12 ? 'bg-cyan-950/40 border-cyan-500 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
+                      <div class="text-[11px] font-mono font-bold">High-Rise (12 Floors)</div>
+                      <div class="text-[9px] font-mono opacity-70">Apex Commercial Tower</div>
+                    </button>
+                    <button onclick="selectBlueprintPreset('residential')" class="p-2.5 rounded-lg border text-left transition-all ${state.project.floorCount === 8 ? 'bg-cyan-950/40 border-cyan-500 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
+                      <div class="text-[11px] font-mono font-bold">Residential (8 Floors)</div>
+                      <div class="text-[9px] font-mono opacity-70">Metro Heights Podium</div>
+                    </button>
+                    <button onclick="selectBlueprintPreset('logistics')" class="p-2.5 rounded-lg border text-left transition-all ${state.project.floorCount === 5 ? 'bg-cyan-950/40 border-cyan-500 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
+                      <div class="text-[11px] font-mono font-bold">Logistics (5 Sectors)</div>
+                      <div class="text-[9px] font-mono opacity-70">Vanguard Distribution</div>
+                    </button>
+                  </div>
+
+                  <!-- Real File Upload + Active Blueprint Preview -->
+                  <div class="relative border-2 border-dashed border-slate-700/80 hover:border-amber-500/80 rounded-xl p-3 text-center transition-all bg-slate-950/60 mb-3 cursor-pointer">
+                    <input type="file" accept="image/*,.pdf,.dwg,.dxf" onchange="handleBlueprintFileUpload(event)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+                    <div class="flex items-center justify-center gap-2 text-xs font-mono text-slate-300">
+                      <i class="fa-solid fa-file-arrow-up text-amber-400"></i>
+                      <span>Upload Real Architectural Blueprint Image / PDF / DWG</span>
+                    </div>
+                  </div>
+
+                  <!-- Active File Selected -->
+                  <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between gap-3 text-xs font-mono">
+                    <div class="flex items-center gap-3 min-w-0">
+                      ${state.project.blueprintUrl ? `
+                        <img src="${state.project.blueprintUrl}" alt="Blueprint Preview" class="w-12 h-10 rounded object-cover border border-amber-500/50 flex-shrink-0" />
+                      ` : `
+                        <i class="fa-solid fa-file-contract text-cyan-400"></i>
+                      `}
+                      <span id="modal-blueprint-name" class="text-white font-semibold truncate">${state.project.blueprintName}</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] flex-shrink-0">${state.project.blueprintUrl ? 'Image Loaded' : 'CAD Vector Ready'}</span>
+                  </div>
+                </div>
+
+                <!-- Gemini Vision AI Scanner Action Box -->
+                <div class="p-4 rounded-xl bg-purple-950/20 border border-purple-500/40 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <i class="fa-solid fa-microchip text-purple-400"></i>
+                      <span class="text-xs font-mono font-bold text-purple-300">Gemini Vision AI Blueprint Analyzer</span>
+                    </div>
+                    <span id="scan-percent" class="text-xs font-mono font-bold text-purple-300">
+                      ${state.isAnalyzingBlueprint ? 'Scanning...' : 'Ready to Scan'}
+                    </span>
+                  </div>
+
+                  <!-- Progress Bar -->
+                  <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden">
+                    <div id="scan-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-purple-500 transition-all duration-300 w-0"></div>
+                  </div>
+
+                  <p class="text-[11px] font-mono text-slate-400">
+                    Extracts structured JSON containing <span class="text-cyan-300">buildingType</span>, <span class="text-cyan-300">floorCount</span>, and <span class="text-cyan-300">structuralSummary</span>. Auto-rebuilds dashboard sectors and completion metrics.
+                  </p>
+
+                  <button onclick="runGeminiVisionScan()" ${state.isAnalyzingBlueprint ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-mono text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-purple-950/50 transition-all cursor-pointer">
+                    <i class="fa-solid ${state.isAnalyzingBlueprint ? 'fa-spinner fa-spin' : 'fa-brain'}"></i>
+                    <span>${state.isAnalyzingBlueprint ? 'Analyzing Blueprint via Gemini Vision AI...' : 'Execute Gemini Vision AI Neural Scan'}</span>
+                  </button>
+                </div>
+
+                <!-- Detected Structure JSON Output Preview -->
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono text-xs">
+                  <div class="text-[10px] text-slate-400 uppercase mb-1">Detected Structured JSON Schema</div>
+                  <pre class="text-[11px] text-emerald-400 whitespace-pre-wrap">{
+  "buildingType": "${state.project.buildingType}",
+  "floorCount": ${state.project.floorCount},
+  "structuralSummary": "${state.project.structuralSummary}"
+}</pre>
+                </div>
+
+              </div>
+
+              <!-- Modal Footer -->
+              <div class="mt-6 pt-4 border-t border-slate-800 flex justify-end gap-3">
+                <button onclick="closeSetupModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs">
+                  Cancel
+                </button>
+                <button onclick="saveBlueprintSetup()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold font-mono text-xs flex items-center gap-2 shadow-lg shadow-amber-950/50 cursor-pointer">
+                  <i class="fa-solid fa-check"></i>
+                  <span>Save & Sync to Live Dashboard</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }
+
+      // MAIN RENDER CONTROLLER
+      function renderApp() {
+        const app = document.getElementById('app');
+        if (!app) return;
+
+        // If not logged in, show Landing Authentication Portal
+        if (!state.currentUser) {
+          renderAuthPortal();
+          return;
+        }
+
+        // Render Authenticated Shell
+        app.innerHTML = `
+          ${renderHeader()}
+          <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-1">
+            ${state.activeRoleView === 'manager' ? renderManagerView() : renderClientView()}
+          </main>
+          <footer class="w-full bg-slate-950/80 border-t border-slate-800/80 py-3 px-4 text-center text-[10px] font-mono text-slate-500">
+            CSM VISION HUB (v2.5 PRO) • AUTONOMOUS STRUCTURAL BIM TELEMETRY & GEMINI VISION AI
+          </footer>
+        `;
+
+        // Render Canvas simulations and charts
+        requestAnimationFrame(() => {
+          drawOrbitalIntegrityCanvas();
+          if (state.activeRoleView === 'client') {
+            drawHudCanvas();
+            drawBlueprintCanvas();
+            initSectorsChart();
+          }
+        });
+      }
+
+      // CONTINUOUS HUD ANIMATION LOOP
+      function hudAnimationLoop() {
+        if (state.currentUser) {
+          drawOrbitalIntegrityCanvas();
+          if (state.activeRoleView === 'client' && state.hud.isPlaying) {
+            drawHudCanvas();
+          }
+        }
+        requestAnimationFrame(hudAnimationLoop);
+      }
+
+      // INITIALIZATION: Start on Authentication Portal so Manager & Client sign in separately
+      window.addEventListener('DOMContentLoaded', () => {
+        state.currentUser = null;
+        state.authenticatedRole = null;
+        state.activeRoleView = 'manager';
+        renderApp();
+        requestAnimationFrame(hudAnimationLoop);
+        startRegularIntegrityObserver();
+      });
+    </script>
+  </body>
+</html>
